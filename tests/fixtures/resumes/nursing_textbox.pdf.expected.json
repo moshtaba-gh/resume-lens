@@ -67,5 +67,6 @@
     }
   ],
   "total_experience_months": 70,
-  "open_ended_since": "2021-04"
+  "open_ended_since": "2021-04",
+  "declared_skills": ["IV therapy", "Triage", "Telemetry", "Wound care", "Charting", "Patient education"]
 }

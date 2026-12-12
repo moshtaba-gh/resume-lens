@@ -18,6 +18,7 @@ from resume_lens.model import (
     Line,
     Position,
     Section,
+    Skill,
 )
 from resume_lens.report import build_resume_report
 from resume_lens.report.schema import resume_report_schema
@@ -129,3 +130,48 @@ def test_the_report_with_fields_validates_against_the_committed_schema() -> None
     )
     instance: dict[str, Any] = json.loads(report.to_json())
     _validator(resume_report_schema()).validate(instance)
+
+
+def _skills() -> tuple[Skill, ...]:
+    return (
+        Skill("Python", "python", "Python", "declared", (3, 5), (0, 1)),
+        Skill("Kafka", "kafka", "Kafka", "found", (5,), (0,)),
+        Skill("Foo", "foo", None, "declared", (30,), ()),
+    )
+
+
+def test_skills_are_mapped_in_order_and_positions_are_inverted() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), skills=_skills()
+    )
+    assert [(s.name, s.canonical, s.origin, s.positions) for s in report.skills] == [
+        ("Python", "Python", "declared", [0, 1]),
+        ("Kafka", "Kafka", "found", [0]),
+        ("Foo", None, "declared", []),
+    ]
+    assert report.positions[0].skills == ["Python", "Kafka"]
+    assert report.positions[1].skills == ["Python"]
+
+
+def test_the_report_with_skills_validates_against_the_committed_schema() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), skills=_skills()
+    )
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(resume_report_schema()).validate(instance)
+
+
+def test_no_skills_leaves_skill_lists_empty() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), skills=()
+    )
+    assert report.skills == []
+    assert [p.skills for p in report.positions] == [[], []]
+
+
+@pytest.mark.parametrize("status", [STATUS_NOT_ENGLISH, "unreadable", "too_large"])
+def test_non_ok_status_ignores_skills(status: str) -> None:
+    report = build_resume_report(
+        status, layout=_layout(), sections=_sections(), fields=_fields(), skills=_skills()
+    )
+    assert report.skills == []

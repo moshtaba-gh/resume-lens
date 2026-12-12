@@ -54,5 +54,6 @@
     }
   ],
   "total_experience_months": null,
-  "open_ended_since": "2019"
+  "open_ended_since": "2019",
+  "declared_skills": ["CRM", "Negotiation", "Prospecting", "Forecasting", "Salesforce"]
 }

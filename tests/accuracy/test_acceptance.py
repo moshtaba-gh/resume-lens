@@ -2,7 +2,9 @@
 
 Determinism and timing run now. Story 3 enabled the section boundaries and section kinds tests.
 Story 4 enabled the positions test and added exact contact, positions, education and totals
-checks for the 17 single-column resumes. The skills and job tests keep their skips (stories 6, 9).
+checks for the 17 single-column resumes. Story 6 enabled the declared skill recall test (one
+strict xfail for nursing_table.pdf) and added the exact declared skill list check. Only the job
+test keeps its skip (story 9).
 """
 
 from __future__ import annotations
@@ -16,10 +18,12 @@ import pytest
 from resume_lens import analyze_resume
 from resume_lens.fields import extract_fields
 from resume_lens.layout import layout
+from resume_lens.lexicon import load_lexicon
 from resume_lens.model import STATUS_OK, LayoutResult, ReadResult
 from resume_lens.read import read
 from resume_lens.report import build_resume_report
 from resume_lens.sections import split_sections
+from resume_lens.skills import extract_skills
 from tests.accuracy import thresholds
 from tests.accuracy.harness import (
     declared_skill_recall,
@@ -51,11 +55,6 @@ def _ok_resume_files() -> list[Path]:
     return [p for p in resume_fixture_files() if load_expected(expected_path(p))["status"] == "ok"]
 
 
-def _report(path: Path) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads(analyze_resume(path).to_json())
-    return loaded
-
-
 def _read_and_layout(path: Path) -> tuple[ReadResult, LayoutResult | None]:
     result = read(path)
     if result.document is None:
@@ -64,12 +63,15 @@ def _read_and_layout(path: Path) -> tuple[ReadResult, LayoutResult | None]:
 
 
 def _fields_report(path: Path) -> dict[str, Any]:
-    """The report up to story 4 (no skills or scores). `analyze_resume` stays `unreadable`."""
+    """The report up to story 6 (skills, no scores). `analyze_resume` stays `unreadable`."""
     _, lay = _read_and_layout(path)
     assert lay is not None
     sections = split_sections(lay.lines)
     fields = extract_fields(lay.lines, sections)
-    report = build_resume_report(STATUS_OK, layout=lay, sections=sections, fields=fields)
+    skills = extract_skills(lay.lines, sections, fields, load_lexicon())
+    report = build_resume_report(
+        STATUS_OK, layout=lay, sections=sections, fields=fields, skills=skills
+    )
     loaded: dict[str, Any] = json.loads(report.to_json())
     return loaded
 
@@ -185,14 +187,47 @@ def test_fields_do_not_raise_on_any_ok_fixture(fixture: Path) -> None:
     extract_fields(lay.lines, split_sections(lay.lines))
 
 
-@pytest.mark.skip(reason="story 6")
-@pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
+def _declared_skill_files() -> list[Any]:
+    """The ok resumes; nursing_table.pdf is a strict xfail (PDF table cells, see Dev notes)."""
+    params: list[Any] = []
+    for path in _ok_resume_files():
+        if path.name == "nursing_table.pdf":
+            params.append(
+                pytest.param(
+                    path,
+                    marks=pytest.mark.xfail(
+                        strict=True,
+                        reason=(
+                            "PDF table cells reach skills as space-separated text; "
+                            "needs layout cell gaps (later story)"
+                        ),
+                    ),
+                    id=path.name,
+                )
+            )
+        else:
+            params.append(pytest.param(path, id=path.name))
+    return params
+
+
+@pytest.mark.parametrize("fixture", _declared_skill_files())
 def test_declared_skill_recall_meets_threshold(fixture: Path) -> None:
-    """Story 6 adds `declared_skills` to each resume's expected JSON."""
+    """Story 6: each ok resume's `declared_skills` are found as declared skills."""
     expected = load_expected(expected_path(fixture))
-    actual = _report(fixture)
+    actual = _fields_report(fixture)
     score = declared_skill_recall(expected["declared_skills"], actual["skills"])
     assert score >= thresholds.DECLARED_SKILL_RECALL
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    [p for p in _ok_resume_files() if p.name != "nursing_table.pdf"],
+    ids=lambda p: p.name,
+)
+def test_declared_skill_lists_are_exact(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    declared = [s["name"] for s in _fields_report(fixture)["skills"] if s["origin"] == "declared"]
+    assert sorted(declared) == sorted(expected["declared_skills"]), fixture.name
 
 
 @pytest.mark.skip(reason="story 9")

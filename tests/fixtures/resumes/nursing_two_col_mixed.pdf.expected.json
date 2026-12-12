@@ -7,5 +7,6 @@
     {"kind": "education"},
     {"kind": "summary"},
     {"kind": "experience"}
-  ]
+  ],
+  "declared_skills": ["IV therapy", "Triage", "Telemetry", "Wound care", "Charting", "Patient education"]
 }

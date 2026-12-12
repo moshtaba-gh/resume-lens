@@ -27,6 +27,7 @@ from resume_lens.report.models import (
     ReportKeyword,
     ReportPosition,
     ReportSection,
+    ReportSkill,
     ReportWarning,
     ResumeReport,
 )
@@ -44,12 +45,12 @@ def build_resume_report(
     method_note = rules.method_note()
     if status != STATUS_OK or layout is None:
         return ResumeReport(rules_version=rules_version, status=status, method_note=method_note)
-    # Skills and scores are mapped by stories 6-8; `skills` and `bullet_score` keep their defaults.
+    # Scores are mapped by stories 7-8; `bullet_score` and `findability` keep their defaults.
     fields_part: dict[str, Any] = {}
     if fields is not None:
         fields_part = {
             "contact": _contact(fields),
-            "positions": [_position(p) for p in fields.positions],
+            "positions": [_position(p, i, skills) for i, p in enumerate(fields.positions)],
             "total_experience_months": fields.total_experience_months,
             "open_ended_since": fields.open_ended_since,
             "education": [
@@ -68,6 +69,15 @@ def build_resume_report(
         status=status,
         method_note=method_note,
         text="\n".join(line.text for line in layout.lines),
+        skills=[
+            ReportSkill(
+                name=s.name,
+                canonical=s.canonical,
+                origin=s.origin,
+                positions=list(s.position_indices),
+            )
+            for s in skills
+        ],
         warnings=[
             ReportWarning(code=w.code, page=w.page, excerpt=w.excerpt) for w in layout.warnings
         ],
@@ -92,7 +102,8 @@ def _contact(fields: FieldsResult) -> ReportContact | None:
     )
 
 
-def _position(position: Position) -> ReportPosition:
+def _position(position: Position, index: int, skills: tuple[Skill, ...]) -> ReportPosition:
+    # Report inverts the links (AD-17): a position lists the names of the skills that point at it.
     return ReportPosition(
         title=position.title,
         company=position.company,
@@ -101,6 +112,7 @@ def _position(position: Position) -> ReportPosition:
         current=position.current,
         duration_months=position.duration_months,
         bullets=[ReportBullet(bullet_id=b.bullet_id, text=b.text) for b in position.bullets],
+        skills=[s.name for s in skills if index in s.position_indices],
     )
 
 

@@ -66,5 +66,6 @@
     }
   ],
   "total_experience_months": 34,
-  "open_ended_since": "2021-06"
+  "open_ended_since": "2021-06",
+  "declared_skills": ["Python", "SQL", "REST APIs", "Docker", "Git", "Testing"]
 }

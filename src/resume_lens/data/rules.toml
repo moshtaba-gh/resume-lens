@@ -125,3 +125,14 @@ short_name_neighbours = " \t,;:()[]|/•·.!?\"'"   # characters allowed directl
 vendor_prefixes = ["apache", "microsoft", "google", "amazon", "aws", "oracle", "ibm", "adobe", "atlassian", "red hat", "redhat"]   # lower case, space separated
 vendor_keep_whole = ["amazon web services", "google cloud", "google cloud platform", "microsoft office"]   # keys never stripped
 generic_words = ["lead", "plan", "call", "manage", "support", "service", "process", "test", "design", "build", "run", "review", "report", "sale", "sales", "work", "team", "project", "system", "data", "analysis", "management", "communication", "development", "research", "training", "operations", "customer", "quality", "safety"]   # lower case keys; found skills only
+
+[skills]
+separators = [",", ";", "|", "•", "◦", "▪", "▸", "■", "●", "○", "·"]   # split anywhere outside brackets
+spaced_separators = [" / "]           # split only with a space on both sides ("CI/CD" stays whole)
+open_brackets = "(["                  # no split inside brackets
+close_brackets = ")]"
+label_separator = ":"
+label_max_words = 3                   # at most this many words before ":" make a category label
+strip_leading = " \t-–—•·*:"          # removed from the start of an item (never ".": ".NET")
+strip_trailing = " \t.-–—•·*:"        # removed from the end of an item
+max_item_words = 6                    # an item with more words is prose, not a skill: dropped

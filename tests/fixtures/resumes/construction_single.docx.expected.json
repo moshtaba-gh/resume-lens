@@ -54,5 +54,6 @@
     }
   ],
   "total_experience_months": null,
-  "open_ended_since": null
+  "open_ended_since": null,
+  "declared_skills": ["Scheduling", "OSHA 30", "Blueprint reading", "Estimating", "Subcontractor management"]
 }

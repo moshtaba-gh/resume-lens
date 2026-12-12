@@ -54,5 +54,6 @@
     }
   ],
   "total_experience_months": 34,
-  "open_ended_since": "2020-12"
+  "open_ended_since": "2020-12",
+  "declared_skills": ["Excel", "QuickBooks", "Reconciliation", "Financial reporting", "Budgeting"]
 }

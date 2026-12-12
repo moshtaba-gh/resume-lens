@@ -220,3 +220,18 @@ def test_fields_tables() -> None:
     ):
         assert isinstance(table[key], int) and table[key] >= 1, key
     assert contact["name_min_words"] <= contact["name_max_words"]
+
+
+def test_skills_table() -> None:
+    skills = _section("skills")
+    for key in ("separators", "spaced_separators"):
+        assert _str_list(skills[key]) and skills[key], key
+    for key in ("open_brackets", "close_brackets"):
+        assert isinstance(skills[key], str) and skills[key], key
+    assert len(skills["open_brackets"]) == len(skills["close_brackets"])
+    assert isinstance(skills["label_separator"], str) and len(skills["label_separator"]) == 1
+    for key in ("label_max_words", "max_item_words"):
+        assert isinstance(skills[key], int) and skills[key] >= 1, key
+    for key in ("strip_leading", "strip_trailing"):
+        assert isinstance(skills[key], str), key
+    assert "." not in skills["strip_leading"]

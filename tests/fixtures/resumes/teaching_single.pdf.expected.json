@@ -54,5 +54,6 @@
     }
   ],
   "total_experience_months": null,
-  "open_ended_since": null
+  "open_ended_since": null,
+  "declared_skills": ["Lesson planning", "Assessment", "Differentiation", "Classroom management"]
 }

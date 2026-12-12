@@ -17,10 +17,6 @@ from resume_lens.read import pdf as read_pdf_module
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
     return [
         (
-            "skills.extract_skills",
-            lambda: skills.extract_skills((), (), FieldsResult(), Lexicon()),
-        ),
-        (
             "scoring.score",
             lambda: scoring.score(LayoutResult(()), (), FieldsResult(), (), ()),
         ),

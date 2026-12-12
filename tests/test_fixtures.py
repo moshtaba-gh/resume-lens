@@ -31,7 +31,14 @@ from .conftest import (
 )
 
 REQUIRED_KEYS = {"status", "warnings", "sections"}
-OPTIONAL_KEYS = {"contact", "positions", "education", "total_experience_months", "open_ended_since"}
+OPTIONAL_KEYS = {
+    "contact",
+    "positions",
+    "education",
+    "total_experience_months",
+    "open_ended_since",
+    "declared_skills",
+}
 EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+")
 
 
@@ -67,6 +74,18 @@ def test_expected_values_are_known(fixture: Path) -> None:
         assert warning["code"] in KNOWN_WARNING_CODES
     for section in data["sections"]:
         assert section["kind"] in KNOWN_SECTION_KINDS
+
+
+@pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
+def test_declared_skills_shape(fixture: Path) -> None:
+    data = _load(expected_path(fixture))
+    if data["status"] != STATUS_OK:
+        assert "declared_skills" not in data
+        return
+    skills = data["declared_skills"]
+    assert isinstance(skills, list) and skills, fixture.name
+    assert all(isinstance(name, str) and name for name in skills), fixture.name
+    assert len(skills) == len(set(skills)), fixture.name
 
 
 def test_image_only_expects_no_text_layer_and_no_sections() -> None:
