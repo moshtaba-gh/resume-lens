@@ -185,7 +185,7 @@ def test_missing_in_current_recurses_into_lists() -> None:
 
 
 def test_every_history_schema_is_covered_by_the_current_one() -> None:
-    """Vacuous until story 10 copies a release into schemas/history/v{n}/."""
+    """Story 10 copied v1 into schemas/history/v1/, so this checks that release."""
     if HISTORY_DIR.is_dir():
         for version_dir in sorted(HISTORY_DIR.glob("v*")):
             for path in sorted(version_dir.glob("*.schema.json")):

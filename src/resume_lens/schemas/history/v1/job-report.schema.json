@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "ReportKeyword": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string",
+          "x-known-values": [
+            "required",
+            "preferred",
+            "unspecified"
+          ]
+        },
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "term",
+        "canonical",
+        "level",
+        "weight",
+        "group"
+      ],
+      "title": "ReportKeyword",
+      "type": "object"
+    }
+  },
+  "$id": "urn:resume-lens:schema:job-report:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "keywords": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportKeyword"
+      },
+      "title": "Keywords",
+      "type": "array"
+    },
+    "method_note": {
+      "title": "Method Note",
+      "type": "string"
+    },
+    "rules_version": {
+      "title": "Rules Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "x-known-values": [
+        "ok",
+        "not_english",
+        "unreadable"
+      ]
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    }
+  },
+  "required": [
+    "schema_version",
+    "rules_version",
+    "status",
+    "method_note",
+    "title",
+    "keywords"
+  ],
+  "title": "JobReport",
+  "type": "object"
+}
