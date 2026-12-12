@@ -2,10 +2,10 @@
   "status": "ok",
   "warnings": [{"code": "text_box"}],
   "sections": [
-    {"kind": "header"},
-    {"kind": "summary"},
-    {"kind": "experience"},
-    {"kind": "education"},
-    {"kind": "skills"}
+    {"kind": "header", "start": 0, "end": 2},
+    {"kind": "summary", "start": 2, "end": 4},
+    {"kind": "experience", "start": 4, "end": 19},
+    {"kind": "education", "start": 19, "end": 22},
+    {"kind": "skills", "start": 22, "end": 24}
   ]
 }

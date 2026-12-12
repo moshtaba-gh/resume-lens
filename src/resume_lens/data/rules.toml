@@ -50,3 +50,19 @@ flush_right_tolerance = 3.0     # right edges this close count as one edge
 flush_right_share = 0.8
 flush_right_max_width_share = 0.2   # right boxes narrower than this share of page width
 merged_min_mixed_share = 0.25   # uncalibrated; fixtures sit at 0.00, 0.07, 0.08 vs 0.43
+
+[sections]
+max_heading_words = 6                 # more words on the line: not a heading
+max_joined_parts = 3                  # at most this many phrases joined in one heading
+strip_chars = ":;-–—|•·*_#=~ "        # removed from both ends of a candidate before matching
+joiners = ["&", "/", "+", ",", "and"] # separate phrases of a joined heading ("and" only as a whole word)
+reject_final_chars = [".", "!", "?"]  # a line ending like a sentence is body text
+
+[sections.kinds]                      # heading phrases per kind, lower case, one phrase per entry
+summary = ["summary", "professional summary", "career summary", "executive summary", "profile", "professional profile", "personal profile", "career profile", "objective", "career objective", "about me", "about", "overview", "professional overview", "personal statement"]
+experience = ["experience", "work experience", "professional experience", "relevant experience", "employment", "employment history", "work history", "career history", "professional background", "positions held"]
+education = ["education", "academic background", "academic qualifications", "academic history", "education and training", "qualifications"]
+skills = ["skills", "technical skills", "key skills", "core skills", "relevant skills", "core competencies", "competencies", "areas of expertise", "expertise", "technologies", "technical proficiencies", "tools and technologies"]
+projects = ["projects", "personal projects", "selected projects", "key projects", "academic projects"]
+certifications = ["certifications", "certificates", "licenses", "licences", "licenses and certifications", "certifications and licenses", "training", "courses"]
+other = ["awards", "honors", "honours", "achievements", "languages", "interests", "hobbies", "volunteer", "volunteering", "volunteer experience", "publications", "references", "activities", "additional information", "memberships", "affiliations"]

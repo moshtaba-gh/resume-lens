@@ -1,7 +1,8 @@
 """End-to-end acceptance checks over the resume fixtures.
 
-Determinism and timing run now. The accuracy assertions are present but skipped; each owning
-story removes its skip when its stage is implemented.
+Determinism and timing run now. Story 3 enabled the section boundaries and section kinds tests.
+The other accuracy assertions are present but skipped; each owning story removes its skip when its
+stage is implemented.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from resume_lens import analyze_resume
 from resume_lens.layout import layout
 from resume_lens.model import LayoutResult, ReadResult
 from resume_lens.read import read
+from resume_lens.sections import split_sections
 from tests.accuracy import thresholds
 from tests.accuracy.harness import (
     declared_skill_recall,
@@ -41,6 +43,10 @@ SINGLE_COLUMN = tuple(
 
 def _single_column_files() -> list[Path]:
     return [p for p in resume_fixture_files() if p.name.rsplit(".", 1)[0] in SINGLE_COLUMN]
+
+
+def _ok_resume_files() -> list[Path]:
+    return [p for p in resume_fixture_files() if load_expected(expected_path(p))["status"] == "ok"]
 
 
 def _report(path: Path) -> dict[str, Any]:
@@ -91,13 +97,26 @@ def test_read_and_layout_under_time_budget(fixture: Path) -> None:
     assert elapsed < thresholds.SECONDS_PER_FILE, f"{fixture.name} took {elapsed:.2f}s"
 
 
-@pytest.mark.skip(reason="story 3")
 @pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
 def test_section_boundaries_meet_threshold(fixture: Path) -> None:
     expected = load_expected(expected_path(fixture))
-    actual = _report(fixture)
-    score = section_accuracy(expected["sections"], actual["sections"])
+    for section in expected["sections"]:
+        assert "start" in section and "end" in section, f"{fixture.name}: {section['kind']}"
+    result, lay = _read_and_layout(fixture)
+    assert lay is not None, result.status
+    sections = split_sections(lay.lines)
+    actual = [{"kind": s.kind, "start": s.start, "end": s.end} for s in sections]
+    score = section_accuracy(expected["sections"], actual)
     assert score >= thresholds.SECTION_BOUNDARIES
+
+
+@pytest.mark.parametrize("fixture", _ok_resume_files(), ids=lambda p: p.name)
+def test_section_kinds_match_expected(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    _, lay = _read_and_layout(fixture)
+    assert lay is not None
+    kinds = [s.kind for s in split_sections(lay.lines)]
+    assert kinds == [s["kind"] for s in expected["sections"]]
 
 
 @pytest.mark.skip(reason="story 4")

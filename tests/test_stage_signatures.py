@@ -16,7 +16,6 @@ from resume_lens.read import pdf as read_pdf_module
 
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
     return [
-        ("sections.split_sections", lambda: sections.split_sections(())),
         ("fields.extract_fields", lambda: fields.extract_fields((), ())),
         ("lexicon.key", lambda: lexicon.key("x")),
         ("lexicon.Lexicon.match", lambda: Lexicon().match("x")),

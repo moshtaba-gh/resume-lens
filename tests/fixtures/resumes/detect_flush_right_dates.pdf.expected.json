@@ -2,10 +2,10 @@
   "status": "ok",
   "warnings": [],
   "sections": [
-    {"kind": "header"},
-    {"kind": "summary"},
-    {"kind": "experience"},
-    {"kind": "education"},
-    {"kind": "skills"}
+    {"kind": "header", "start": 0, "end": 2},
+    {"kind": "summary", "start": 2, "end": 5},
+    {"kind": "experience", "start": 5, "end": 20},
+    {"kind": "education", "start": 20, "end": 23},
+    {"kind": "skills", "start": 23, "end": 25}
   ]
 }

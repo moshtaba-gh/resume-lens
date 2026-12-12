@@ -94,3 +94,35 @@ def test_layout_columns_section() -> None:
         "merged_min_mixed_share",
     ):
         assert _is_number(columns[key]), key
+
+
+def test_sections_tables() -> None:
+    sections = _section("sections")
+    for key in ("max_heading_words", "max_joined_parts"):
+        assert isinstance(sections[key], int) and sections[key] >= 1, key
+    assert isinstance(sections["strip_chars"], str)
+    for key in ("joiners", "reject_final_chars"):
+        assert _str_list(sections[key]) and sections[key], key
+
+    kinds = _section("sections", "kinds")
+    allowed = {
+        "summary",
+        "experience",
+        "education",
+        "skills",
+        "projects",
+        "certifications",
+        "other",
+    }
+    assert set(kinds) <= allowed
+    assert {"summary", "experience", "education", "skills"} <= set(kinds)
+
+    seen: set[str] = set()
+    for kind, phrases in kinds.items():
+        assert _str_list(phrases) and phrases, kind
+        for phrase in phrases:
+            assert phrase == phrase.casefold() and "  " not in phrase, phrase
+            assert phrase == " ".join(phrase.split()), phrase
+            assert not any(symbol in phrase for symbol in ("&", "/", "+", ",")), phrase
+            assert phrase not in seen, f"duplicate phrase: {phrase}"
+            seen.add(phrase)
