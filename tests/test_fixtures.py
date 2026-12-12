@@ -38,8 +38,25 @@ OPTIONAL_KEYS = {
     "total_experience_months",
     "open_ended_since",
     "declared_skills",
+    "bullet_score",
+    "bullets_scored",
 }
 EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+")
+# The 17 single-column resume files that carry hand-written bullet scores (story 7).
+SCORED_RESUMES = frozenset(
+    {
+        "nursing_single",
+        "nursing_table",
+        "nursing_textbox",
+        "detect_flush_right_dates",
+        "accounting_single",
+        "construction_single",
+        "teaching_single",
+        "sales_single",
+        "software_single",
+    }
+)
+RULE_KEYS = {"action_verb", "quantity", "method", "length", "weak_wording"}
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -158,3 +175,34 @@ def _text_of(path: Path) -> str:
 def test_only_example_com_addresses(path: Path) -> None:
     for address in EMAIL.findall(_text_of(path)):
         assert address.endswith("@example.com"), f"{path.name}: {address}"
+
+
+def _resume_stem(fixture: Path) -> str:
+    return fixture.name.rsplit(".", 1)[0]
+
+
+def test_exactly_the_seventeen_single_column_resumes_carry_bullet_scores() -> None:
+    scored = [p for p in resume_fixture_files() if _resume_stem(p) in SCORED_RESUMES]
+    assert len(scored) == 17
+    for fixture in resume_fixture_files():
+        data = _load(expected_path(fixture))
+        expect_scores = _resume_stem(fixture) in SCORED_RESUMES
+        assert ("bullet_score" in data) == expect_scores, fixture.name
+        assert ("bullets_scored" in data) == expect_scores, fixture.name
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    [p for p in resume_fixture_files() if _resume_stem(p) in SCORED_RESUMES],
+    ids=lambda p: p.name,
+)
+def test_bullets_scored_has_the_right_shape(fixture: Path) -> None:
+    data = _load(expected_path(fixture))
+    assert "positions" in data and "bullet_score" in data, fixture.name
+    bullets = data["bullets_scored"]
+    assert len(bullets) == sum(len(p["bullets"]) for p in data["positions"]), fixture.name
+    for item in bullets:
+        assert 0 <= item["score"] <= 100 and item["score"] % 5 == 0, fixture.name
+        assert set(item["failed_rules"]) <= RULE_KEYS, fixture.name
+    assert isinstance(data["bullet_score"], float), fixture.name
+    assert 0 <= data["bullet_score"] <= 100, fixture.name

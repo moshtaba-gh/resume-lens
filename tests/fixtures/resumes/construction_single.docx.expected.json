@@ -55,5 +55,13 @@
   ],
   "total_experience_months": null,
   "open_ended_since": null,
-  "declared_skills": ["Scheduling", "OSHA 30", "Blueprint reading", "Estimating", "Subcontractor management"]
+  "declared_skills": ["Scheduling", "OSHA 30", "Blueprint reading", "Estimating", "Subcontractor management"],
+  "bullet_score": 67.0,
+  "bullets_scored": [
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

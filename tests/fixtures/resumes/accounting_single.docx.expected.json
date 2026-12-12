@@ -55,5 +55,13 @@
   ],
   "total_experience_months": 34,
   "open_ended_since": "2020-12",
-  "declared_skills": ["Excel", "QuickBooks", "Reconciliation", "Financial reporting", "Budgeting"]
+  "declared_skills": ["Excel", "QuickBooks", "Reconciliation", "Financial reporting", "Budgeting"],
+  "bullet_score": 73.0,
+  "bullets_scored": [
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

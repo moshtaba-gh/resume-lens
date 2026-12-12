@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from resume_lens import rules
+from resume_lens.scoring.bullets import RULE_CHECKS
 
 
 def _section(*path: str) -> dict[str, Any]:
@@ -235,3 +236,50 @@ def test_skills_table() -> None:
     for key in ("strip_leading", "strip_trailing"):
         assert isinstance(skills[key], str), key
     assert "." not in skills["strip_leading"]
+
+
+_FIXTURE_FIRST_WORDS = (
+    "assess administer teach supported led completed recorded own reconcile prepare processed "
+    "maintained coordinated ran tracked framed read plan lead run taught introduced manage "
+    "exceeded negotiate opened presented build cut review added wrote built"
+).split()
+
+
+def test_scoring_bullet_table() -> None:
+    bullet = _section("scoring", "bullet")
+    rule_keys = bullet["rules"]
+    assert isinstance(rule_keys, list) and len(rule_keys) == len(set(rule_keys))
+    assert all(isinstance(key, str) for key in rule_keys)
+    assert set(rule_keys) == set(RULE_CHECKS)
+
+    points = bullet["points"]
+    assert set(points) == set(rule_keys)
+    for key, value in points.items():
+        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, key
+    assert sum(points.values()) == 100
+
+    for key in ("min_words", "max_words"):
+        assert isinstance(bullet[key], int) and not isinstance(bullet[key], bool), key
+        assert bullet[key] >= 1, key
+    assert bullet["min_words"] <= bullet["max_words"]
+    assert isinstance(bullet["repeated_opening_min"], int) and bullet["repeated_opening_min"] >= 2
+    re.compile(bullet["word_pattern"])
+
+    for key in ("apostrophe_variants", "exclamation_chars", "quantity_symbols"):
+        assert _str_list(bullet[key]) and bullet[key], key
+    for key in (
+        "action_verbs",
+        "number_words",
+        "method_words",
+        "first_person_words",
+        "weak_phrases",
+    ):
+        words = bullet[key]
+        assert _str_list(words) and words, key
+        assert all(word == word.casefold() for word in words), key
+        assert len(words) == len(set(words)), key
+
+    action_verbs = set(bullet["action_verbs"])
+    for phrase in bullet["weak_phrases"]:
+        assert phrase.split()[0] not in action_verbs, phrase
+    assert set(_FIXTURE_FIRST_WORDS) <= action_verbs

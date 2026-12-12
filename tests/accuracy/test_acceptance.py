@@ -3,8 +3,9 @@
 Determinism and timing run now. Story 3 enabled the section boundaries and section kinds tests.
 Story 4 enabled the positions test and added exact contact, positions, education and totals
 checks for the 17 single-column resumes. Story 6 enabled the declared skill recall test (one
-strict xfail for nursing_table.pdf) and added the exact declared skill list check. Only the job
-test keeps its skip (story 9).
+strict xfail for nursing_table.pdf) and added the exact declared skill list check. Story 7 added
+exact bullet score checks; `analyze_resume` now returns `ok` with scores (findability is still
+null until story 8). Only the job test keeps its skip (story 9).
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ def _read_and_layout(path: Path) -> tuple[ReadResult, LayoutResult | None]:
 
 
 def _fields_report(path: Path) -> dict[str, Any]:
-    """The report up to story 6 (skills, no scores). `analyze_resume` stays `unreadable`."""
+    """The report up to story 6 (skills, no scores), without the scoring stage."""
     _, lay = _read_and_layout(path)
     assert lay is not None
     sections = split_sections(lay.lines)
@@ -228,6 +229,39 @@ def test_declared_skill_lists_are_exact(fixture: Path) -> None:
     expected = load_expected(expected_path(fixture))
     declared = [s["name"] for s in _fields_report(fixture)["skills"] if s["origin"] == "declared"]
     assert sorted(declared) == sorted(expected["declared_skills"]), fixture.name
+
+
+def _report(path: Path) -> dict[str, Any]:
+    """The full public report (story 7: scores included) as a plain dict."""
+    loaded: dict[str, Any] = json.loads(analyze_resume(path).to_json())
+    return loaded
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_bullet_scores_match_expected_exactly(fixture: Path) -> None:
+    """Story 7 added `bullets_scored` and `bullet_score` to each single-column resume."""
+    expected = load_expected(expected_path(fixture))
+    assert "bullets_scored" in expected, f"{fixture.name}: no hand-written bullet scores"
+    report = _report(fixture)
+    assert report["bullet_score"] == expected["bullet_score"], fixture.name
+    got = [(b["score"], b["failed_rules"]) for p in report["positions"] for b in p["bullets"]]
+    want = [(e["score"], e["failed_rules"]) for e in expected["bullets_scored"]]
+    assert got == want, fixture.name
+    for position in report["positions"]:
+        for bullet in position["bullets"]:
+            assert bullet["advice"] == [], fixture.name
+    assert report["findability"] is None  # TEMPORARY, story 8 removes this line
+
+
+@pytest.mark.parametrize("fixture", _ok_resume_files(), ids=lambda p: p.name)
+def test_every_ok_fixture_has_scores_or_no_bullets(fixture: Path) -> None:
+    report = _report(fixture)
+    assert report["status"] == STATUS_OK, fixture.name
+    bullets = [b for p in report["positions"] for b in p["bullets"]]
+    for bullet in bullets:
+        assert isinstance(bullet["score"], float), fixture.name
+        assert 0 <= bullet["score"] <= 100, fixture.name
+    assert (report["bullet_score"] is not None) == bool(bullets), fixture.name
 
 
 @pytest.mark.skip(reason="story 9")

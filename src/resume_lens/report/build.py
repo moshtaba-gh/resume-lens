@@ -6,11 +6,15 @@ status, `rules_version`, `method_note` and `schema_version`.
 
 from __future__ import annotations
 
+import math
+from fractions import Fraction
 from typing import Any
 
 from resume_lens import rules
 from resume_lens.model import (
     STATUS_OK,
+    Bullet,
+    BulletResult,
     FieldsResult,
     JobResult,
     LayoutResult,
@@ -45,12 +49,19 @@ def build_resume_report(
     method_note = rules.method_note()
     if status != STATUS_OK or layout is None:
         return ResumeReport(rules_version=rules_version, status=status, method_note=method_note)
-    # Scores are mapped by stories 7-8; `bullet_score` and `findability` keep their defaults.
+    # Bullets and `bullet_score` are mapped (story 7); `findability` stays at its default until
+    # story 8.
+    results = {r.bullet_id: r for r in scoring.bullets} if scoring is not None else {}
+    bullet_score = (
+        _round1(scoring.bullet_score)
+        if scoring is not None and scoring.bullet_score is not None
+        else None
+    )
     fields_part: dict[str, Any] = {}
     if fields is not None:
         fields_part = {
             "contact": _contact(fields),
-            "positions": [_position(p, i, skills) for i, p in enumerate(fields.positions)],
+            "positions": [_position(p, i, skills, results) for i, p in enumerate(fields.positions)],
             "total_experience_months": fields.total_experience_months,
             "open_ended_since": fields.open_ended_since,
             "education": [
@@ -85,8 +96,14 @@ def build_resume_report(
             ReportSection(kind=s.kind, heading=s.heading_text, start=s.start, end=s.end)
             for s in sections
         ],
+        bullet_score=bullet_score,
         **fields_part,
     )
+
+
+def _round1(value: Fraction) -> float:
+    """HALF_UP to one decimal place (AD-9): floats appear only here."""
+    return math.floor(value * 10 + Fraction(1, 2)) / 10
 
 
 def _contact(fields: FieldsResult) -> ReportContact | None:
@@ -102,7 +119,12 @@ def _contact(fields: FieldsResult) -> ReportContact | None:
     )
 
 
-def _position(position: Position, index: int, skills: tuple[Skill, ...]) -> ReportPosition:
+def _position(
+    position: Position,
+    index: int,
+    skills: tuple[Skill, ...],
+    results: dict[int, BulletResult],
+) -> ReportPosition:
     # Report inverts the links (AD-17): a position lists the names of the skills that point at it.
     return ReportPosition(
         title=position.title,
@@ -111,8 +133,22 @@ def _position(position: Position, index: int, skills: tuple[Skill, ...]) -> Repo
         end=position.end,
         current=position.current,
         duration_months=position.duration_months,
-        bullets=[ReportBullet(bullet_id=b.bullet_id, text=b.text) for b in position.bullets],
+        bullets=[_bullet(b, results) for b in position.bullets],
         skills=[s.name for s in skills if index in s.position_indices],
+    )
+
+
+def _bullet(bullet: Bullet, results: dict[int, BulletResult]) -> ReportBullet:
+    # Joined by bullet_id (AD-16); a bullet without a result keeps the defaults.
+    result = results.get(bullet.bullet_id)
+    if result is None:
+        return ReportBullet(bullet_id=bullet.bullet_id, text=bullet.text)
+    return ReportBullet(
+        bullet_id=bullet.bullet_id,
+        text=bullet.text,
+        score=_round1(result.score),
+        failed_rules=list(result.failed_rules),
+        advice=list(result.advice),
     )
 
 

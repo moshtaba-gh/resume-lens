@@ -8,18 +8,14 @@ import pytest
 
 from resume_lens import fields, job, layout, lexicon, read, scoring, sections, skills
 from resume_lens.lexicon import Lexicon
-from resume_lens.model import FieldsResult, LayoutResult
 from resume_lens.read import docx as read_docx_module
 from resume_lens.read import language as language_module
 from resume_lens.read import pdf as read_pdf_module
+from resume_lens.scoring import bullets as scoring_bullets_module
 
 
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
     return [
-        (
-            "scoring.score",
-            lambda: scoring.score(LayoutResult(()), (), FieldsResult(), (), ()),
-        ),
         ("job.extract_keywords", lambda: job.extract_keywords("x", Lexicon())),
     ]
 
@@ -45,6 +41,7 @@ def _public_callables() -> list[tuple[str, object]]:
         lexicon,
         skills,
         scoring,
+        scoring_bullets_module,
         job,
     ):
         for name, obj in vars(module).items():

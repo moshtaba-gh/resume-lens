@@ -55,5 +55,13 @@
   ],
   "total_experience_months": null,
   "open_ended_since": "2019",
-  "declared_skills": ["CRM", "Negotiation", "Prospecting", "Forecasting", "Salesforce"]
+  "declared_skills": ["CRM", "Negotiation", "Prospecting", "Forecasting", "Salesforce"],
+  "bullet_score": 79.0,
+  "bullets_scored": [
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 70.0, "failed_rules": ["quantity"]},
+    {"score": 100.0, "failed_rules": []},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

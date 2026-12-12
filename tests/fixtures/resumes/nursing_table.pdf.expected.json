@@ -68,5 +68,16 @@
   ],
   "total_experience_months": 70,
   "open_ended_since": "2021-04",
-  "declared_skills": ["IV therapy", "Triage", "Telemetry", "Wound care", "Charting", "Patient ed", "BLS", "ACLS", "Med admin", "Handoffs", "Infection control", "EHR"]
+  "declared_skills": ["IV therapy", "Triage", "Telemetry", "Wound care", "Charting", "Patient ed", "BLS", "ACLS", "Med admin", "Handoffs", "Infection control", "EHR"],
+  "bullet_score": 61.3,
+  "bullets_scored": [
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 100.0, "failed_rules": []},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 30.0, "failed_rules": ["action_verb", "quantity", "weak_wording"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

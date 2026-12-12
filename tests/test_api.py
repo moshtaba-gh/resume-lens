@@ -85,10 +85,15 @@ def test_pdf_with_magic_over_max_bytes_is_too_large() -> None:
     assert analyze_resume(b"%PDF-" + b"0" * (max_bytes + 1)).status == "too_large"
 
 
-def test_ok_resume_stays_unreadable_until_scoring_lands() -> None:
-    # Stub behaviour: score (7, 8) still raises NotImplementedError, so an ok file is unreadable.
-    # Story 6 filled extract_skills; the story that fills score updates this test.
-    assert analyze_resume(FIXTURES / "nursing_single.pdf").status == "unreadable"
+def test_ok_resume_carries_bullet_scores_and_no_findability_yet() -> None:
+    # Story 7 fills the bullet scores. Story 8 adds findability and updates this test.
+    report = analyze_resume(FIXTURES / "nursing_single.pdf")
+    assert report.status == "ok"
+    assert report.bullet_score == 61.3
+    assert report.findability is None
+    assert [b.score for b in report.positions[0].bullets] == [85.0, 55.0, 55.0]
+    assert analyze_resume(FIXTURES / "software_single.docx").bullet_score == 67.9
+    assert analyze_resume(FIXTURES / "image_only.pdf").bullet_score is None
 
 
 def test_job_text_too_short_to_judge_is_unreadable_until_lexicon() -> None:

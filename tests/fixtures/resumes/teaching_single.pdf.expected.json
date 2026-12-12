@@ -55,5 +55,13 @@
   ],
   "total_experience_months": null,
   "open_ended_since": null,
-  "declared_skills": ["Lesson planning", "Assessment", "Differentiation", "Classroom management"]
+  "declared_skills": ["Lesson planning", "Assessment", "Differentiation", "Classroom management"],
+  "bullet_score": 64.0,
+  "bullets_scored": [
+    {"score": 70.0, "failed_rules": ["quantity"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

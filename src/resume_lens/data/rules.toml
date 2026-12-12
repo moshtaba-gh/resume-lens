@@ -136,3 +136,48 @@ label_max_words = 3                   # at most this many words before ":" make 
 strip_leading = " \t-–—•·*:"          # removed from the start of an item (never ".": ".NET")
 strip_trailing = " \t.-–—•·*:"        # removed from the end of an item
 max_item_words = 6                    # an item with more words is prose, not a skill: dropped
+
+[scoring.bullet]
+rules = ["action_verb", "quantity", "method", "length", "weak_wording"]   # evaluation order = failed_rules order
+points = { action_verb = 30, quantity = 30, method = 15, length = 15, weak_wording = 10 }   # uncalibrated; sum 100
+min_words = 6                         # length rule, inclusive
+max_words = 35                        # length rule, inclusive
+repeated_opening_min = 3              # advice repeated_opening: same opening word this many times in one position
+word_pattern = '''[^\W_]+(?:'[^\W_]+)*'''   # a token: letters and digits, inner apostrophes kept
+apostrophe_variants = ["’"]           # replaced by "'" before tokenising
+exclamation_chars = ["!"]
+quantity_symbols = ["$", "€", "£", "%"]
+method_words = ["by", "through", "using", "via", "with"]
+first_person_words = ["i", "i'm", "i've", "i'll", "i'd", "me", "my", "mine", "myself", "we", "we're", "we've", "our", "ours"]
+weak_phrases = ["responsible for", "worked on", "helped"]   # whole-token sequences
+number_words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "hundreds", "thousand", "thousands", "million", "millions", "billion", "dozen", "dozens", "half", "third", "thirds", "double", "doubled", "triple", "tripled", "twice", "percent"]
+action_verbs = [
+  "achieve", "achieved", "add", "added", "address", "addressed", "administer", "administered", "advise", "advised",
+  "analyse", "analysed", "analyze", "analyzed", "arrange", "arranged", "assemble", "assembled", "assess", "assessed",
+  "assist", "assisted", "audit", "audited", "automate", "automated", "balance", "balanced", "boost", "boosted",
+  "budget", "budgeted", "build", "built", "calculate", "calculated", "calibrate", "calibrated", "chair", "chaired",
+  "clean", "cleaned", "close", "closed", "coach", "coached", "collaborate", "collaborated", "collect", "collected",
+  "communicate", "communicated", "complete", "completed", "conduct", "conducted", "configure", "configured",
+  "construct", "constructed", "consult", "consulted", "coordinate", "coordinated", "counsel", "counseled", "counselled",
+  "create", "created", "cut", "deliver", "delivered", "demonstrate", "demonstrated", "deploy", "deployed",
+  "design", "designed", "develop", "developed", "diagnose", "diagnosed", "direct", "directed", "dispense", "dispensed",
+  "document", "documented", "draft", "drafted", "drive", "drove", "educate", "educated", "enforce", "enforced",
+  "ensure", "ensured", "escalate", "escalated", "establish", "established", "estimate", "estimated", "evaluate", "evaluated",
+  "examine", "examined", "exceed", "exceeded", "execute", "executed", "expand", "expanded", "facilitate", "facilitated",
+  "fix", "fixed", "forecast", "forecasted", "frame", "framed", "generate", "generated", "grow", "grew",
+  "guide", "guided", "handle", "handled", "hire", "hired", "identify", "identified", "implement", "implemented",
+  "improve", "improved", "increase", "increased", "initiate", "initiated", "inspect", "inspected", "install", "installed",
+  "instruct", "instructed", "introduce", "introduced", "investigate", "investigated", "keep", "kept", "launch", "launched",
+  "lead", "led", "maintain", "maintained", "manage", "managed", "mentor", "mentored", "migrate", "migrated",
+  "monitor", "monitored", "negotiate", "negotiated", "onboard", "onboarded", "open", "opened", "operate", "operated",
+  "optimise", "optimised", "optimize", "optimized", "organise", "organised", "organize", "organized", "oversee", "oversaw",
+  "own", "owned", "perform", "performed", "plan", "planned", "prepare", "prepared", "present", "presented",
+  "prioritise", "prioritised", "prioritize", "prioritized", "process", "processed", "produce", "produced", "provide", "provided",
+  "raise", "raised", "read", "recommend", "recommended", "reconcile", "reconciled", "record", "recorded", "recruit", "recruited",
+  "reduce", "reduced", "refactor", "refactored", "repair", "repaired", "replace", "replaced", "report", "reported",
+  "research", "researched", "resolve", "resolved", "restore", "restored", "review", "reviewed", "revise", "revised",
+  "run", "ran", "save", "saved", "schedule", "scheduled", "secure", "secured", "sell", "sold",
+  "serve", "served", "set", "streamline", "streamlined", "supervise", "supervised", "supply", "supplied", "support", "supported",
+  "teach", "taught", "test", "tested", "track", "tracked", "train", "trained", "translate", "translated",
+  "treat", "treated", "update", "updated", "verify", "verified", "win", "won", "write", "wrote",
+]

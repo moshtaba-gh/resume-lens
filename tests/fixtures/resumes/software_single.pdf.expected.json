@@ -67,5 +67,15 @@
   ],
   "total_experience_months": 34,
   "open_ended_since": "2021-06",
-  "declared_skills": ["Python", "SQL", "REST APIs", "Docker", "Git", "Testing"]
+  "declared_skills": ["Python", "SQL", "REST APIs", "Docker", "Git", "Testing"],
+  "bullet_score": 67.9,
+  "bullets_scored": [
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 100.0, "failed_rules": []},
+    {"score": 85.0, "failed_rules": ["method"]},
+    {"score": 70.0, "failed_rules": ["quantity"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]},
+    {"score": 55.0, "failed_rules": ["quantity", "method"]}
+  ]
 }

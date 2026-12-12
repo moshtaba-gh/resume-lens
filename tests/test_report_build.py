@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from fractions import Fraction
 from typing import Any
 
 import pytest
@@ -11,12 +12,14 @@ from resume_lens.model import (
     STATUS_NOT_ENGLISH,
     STATUS_OK,
     Bullet,
+    BulletResult,
     Contact,
     Education,
     FieldsResult,
     LayoutResult,
     Line,
     Position,
+    ScoringResult,
     Section,
     Skill,
 )
@@ -175,3 +178,78 @@ def test_non_ok_status_ignores_skills(status: str) -> None:
         status, layout=_layout(), sections=_sections(), fields=_fields(), skills=_skills()
     )
     assert report.skills == []
+
+
+def _bullet_id() -> int:
+    return _fields().positions[0].bullets[0].bullet_id
+
+
+def test_bullet_scores_are_mapped_by_bullet_id() -> None:
+    scoring = ScoringResult(
+        bullets=(
+            BulletResult(
+                bullet_id=_bullet_id(),
+                score=Fraction(245, 4),
+                failed_rules=("quantity", "method"),
+                advice=("exclamation_mark",),
+            ),
+        ),
+        bullet_score=Fraction(475, 7),
+    )
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), scoring=scoring
+    )
+    bullet = report.positions[0].bullets[0]
+    assert bullet.score == 61.3
+    assert bullet.failed_rules == ["quantity", "method"]
+    assert bullet.advice == ["exclamation_mark"]
+    assert report.bullet_score == 67.9
+    assert report.findability is None
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(resume_report_schema()).validate(instance)
+
+
+def test_a_bullet_without_a_result_keeps_the_defaults() -> None:
+    scoring = ScoringResult(bullets=(), bullet_score=Fraction(475, 7))
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), scoring=scoring
+    )
+    bullet = report.positions[0].bullets[0]
+    assert bullet.score is None
+    assert bullet.failed_rules == []
+    assert bullet.advice == []
+    assert report.bullet_score == 67.9
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(Fraction(1, 20), 0.1), (Fraction(1, 25), 0.0), (Fraction(100), 100.0)],
+)
+def test_scores_round_half_up_to_one_decimal(value: Fraction, expected: float) -> None:
+    scoring = ScoringResult(
+        bullets=(BulletResult(bullet_id=_bullet_id(), score=value),),
+        bullet_score=value,
+    )
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), scoring=scoring
+    )
+    assert report.positions[0].bullets[0].score == expected
+    assert report.bullet_score == expected
+
+
+def test_no_scoring_leaves_bullet_scores_empty() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields(), scoring=None
+    )
+    assert report.bullet_score is None
+    assert report.positions[0].bullets[0].score is None
+
+
+@pytest.mark.parametrize("status", [STATUS_NOT_ENGLISH, "unreadable", "too_large"])
+def test_non_ok_status_ignores_scoring(status: str) -> None:
+    scoring = ScoringResult(bullets=(), bullet_score=Fraction(100))
+    report = build_resume_report(
+        status, layout=_layout(), sections=_sections(), fields=_fields(), scoring=scoring
+    )
+    assert report.bullet_score is None
+    assert report.positions == []
