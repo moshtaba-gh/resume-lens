@@ -8,7 +8,7 @@ import pytest
 
 from resume_lens import fields, job, layout, lexicon, read, scoring, sections, skills
 from resume_lens.lexicon import Lexicon
-from resume_lens.model import Document, FieldsResult, LayoutResult
+from resume_lens.model import FieldsResult, LayoutResult
 from resume_lens.read import docx as read_docx_module
 from resume_lens.read import language as language_module
 from resume_lens.read import pdf as read_pdf_module
@@ -16,11 +16,6 @@ from resume_lens.read import pdf as read_pdf_module
 
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
     return [
-        ("read.read", lambda: read.read(b"x")),
-        ("read.pdf.read_pdf", lambda: read_pdf_module.read_pdf(b"x")),
-        ("read.docx.read_docx", lambda: read_docx_module.read_docx(b"x")),
-        ("read.language.is_english", lambda: language_module.is_english("x")),
-        ("layout.layout", lambda: layout.layout(Document("pdf", 1))),
         ("sections.split_sections", lambda: sections.split_sections(())),
         ("fields.extract_fields", lambda: fields.extract_fields((), ())),
         ("lexicon.key", lambda: lexicon.key("x")),

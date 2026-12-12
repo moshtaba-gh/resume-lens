@@ -1,2 +1,52 @@
 [report]
 method_note = "Rule-based analysis: no AI is used and meaning cannot be judged. For a deeper review, use an AI reviewer."
+
+[read]
+sniff_bytes = 1024             # PDF header may sit within this many leading bytes
+max_bytes = 10485760           # 10 MiB, over this: too_large
+max_pages = 10                 # over this: too_large (DOCX: 1 + explicit page breaks)
+min_text_chars = 20            # fewer non-whitespace characters: no_text_layer
+pdf_x_tolerance = 3
+pdf_y_tolerance = 3
+bold_font_markers = ["bold", "black", "heavy"]   # case-insensitive substring of font name
+
+[read.docx]
+max_uncompressed_bytes = 52428800   # sum of zip entry sizes, over this: too_large
+layout_table_min_rich_cells = 2     # a table with this many rich cells is a layout table
+layout_table_min_cell_paragraphs = 3   # a rich cell has this many non-empty paragraphs...
+layout_table_min_cell_chars = 160      # ...or this many characters
+
+[read.text_box]                 # PDF closed rectangles
+max_line_width_share = 0.85     # enclosed line width / text width (see algorithm)
+max_area_share = 0.5            # rect area / page area; larger is a page frame
+min_width = 20.0
+min_height = 8.0
+tolerance = 1.5                 # points a word may poke out of the rectangle
+
+[language]
+min_tokens = 20                 # fewer tokens: cannot judge, treated as English
+min_latin_share = 0.8           # share of alphabetic chars with code point < 0x250
+min_stopword_ratio = 0.08
+stopwords = ["the","and","of","to","a","in","for","with","on","at","by","is","as","an","or","from","that","this","be","are","was","were","it","its","i","my","our","you","your","we","their","his","her","he","she","they","have","has","had","not","but","if","will","can"]
+
+[layout]
+line_center_tolerance = 0.4     # same line when |centre diff| <= this * max(height)
+segment_gap_factor = 1.5        # gap wider than this * font size splits a row into boxes
+epsilon = 0.01                  # geometry tolerance in points
+marker_glyphs = ["•","◦","▪","▸","■","●","○","·","–","-","*"]
+marker_cid_pattern = '^\(cid:\d+\)$'   # unmapped bullet glyph from pdfminer
+default_marker = "•"
+bullet_style_prefixes = ["ListBullet"]  # DOCX style ids (w:pStyle), prefix match
+excerpt_chars = 200
+excerpt_lines = 3               # mixed lines shown in a merged_columns excerpt
+
+[layout.columns]
+scan_start_pct = 25
+scan_end_pct = 75
+scan_step_pct = 2
+min_boxes_per_side = 3
+min_height_share = 0.05         # each side must cover this share of page height
+flush_right_tolerance = 3.0     # right edges this close count as one edge
+flush_right_share = 0.8
+flush_right_max_width_share = 0.2   # right boxes narrower than this share of page width
+merged_min_mixed_share = 0.25   # uncalibrated; fixtures sit at 0.00, 0.07, 0.08 vs 0.43

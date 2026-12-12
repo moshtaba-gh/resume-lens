@@ -47,7 +47,9 @@ class Paragraph:
 class Region:
     """A table or text box annotation over the flat text stream (AD-1)."""
 
-    kind: str  # "table" | "text_box"
+    kind: (
+        str  # "table" | "text_box" | "columns" | "layout_table" (columns, layout_table: DOCX only)
+    )
     page: int
     ids: tuple[int, ...]
 

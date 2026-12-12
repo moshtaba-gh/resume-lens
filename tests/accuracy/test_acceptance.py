@@ -13,6 +13,9 @@ from typing import Any
 import pytest
 
 from resume_lens import analyze_resume
+from resume_lens.layout import layout
+from resume_lens.model import LayoutResult, ReadResult
+from resume_lens.read import read
 from tests.accuracy import thresholds
 from tests.accuracy.harness import (
     declared_skill_recall,
@@ -45,6 +48,13 @@ def _report(path: Path) -> dict[str, Any]:
     return loaded
 
 
+def _read_and_layout(path: Path) -> tuple[ReadResult, LayoutResult | None]:
+    result = read(path)
+    if result.document is None:
+        return result, None
+    return result, layout(result.document)
+
+
 @pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
 def test_output_is_identical_across_runs(fixture: Path) -> None:
     assert is_deterministic(lambda: analyze_resume(fixture).to_json()) is True
@@ -57,16 +67,31 @@ def test_one_call_is_under_the_time_budget(fixture: Path) -> None:
     assert elapsed < thresholds.SECONDS_PER_FILE, f"{fixture.name} took {elapsed:.2f}s"
 
 
-@pytest.mark.skip(reason="story 2/3")
 @pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
 def test_status_and_warnings_match_expected(fixture: Path) -> None:
     expected = load_expected(expected_path(fixture))
-    actual = _report(fixture)
-    assert actual["status"] == expected["status"]
-    assert [w["code"] for w in actual["warnings"]] == [w["code"] for w in expected["warnings"]]
+    result, lay = _read_and_layout(fixture)
+    assert result.status == expected["status"]
+    if lay is not None:
+        assert [w.code for w in lay.warnings] == [w["code"] for w in expected["warnings"]]
+    else:
+        assert expected["warnings"] == []
 
 
-@pytest.mark.skip(reason="story 2/3")
+@pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
+def test_read_and_layout_are_deterministic(fixture: Path) -> None:
+    first = _read_and_layout(fixture)
+    second = _read_and_layout(fixture)
+    assert first == second
+
+
+@pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
+def test_read_and_layout_under_time_budget(fixture: Path) -> None:
+    elapsed = time_one(lambda: _read_and_layout(fixture))
+    assert elapsed < thresholds.SECONDS_PER_FILE, f"{fixture.name} took {elapsed:.2f}s"
+
+
+@pytest.mark.skip(reason="story 3")
 @pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
 def test_section_boundaries_meet_threshold(fixture: Path) -> None:
     expected = load_expected(expected_path(fixture))
