@@ -1,0 +1,246 @@
+# Package supplement: MIT, curated in this repository. Names are plain product and tool names.
+
+[[entry]]
+slug = "python"
+name = "Python"
+aliases = ["Python3"]
+
+[[entry]]
+slug = "go"
+name = "Go"
+aliases = ["Golang"]
+
+[[entry]]
+slug = "r"
+name = "R"
+aliases = []
+
+[[entry]]
+slug = "c"
+name = "C"
+aliases = []
+
+[[entry]]
+slug = "cpp"
+name = "C++"
+aliases = []
+
+[[entry]]
+slug = "csharp"
+name = "C#"
+aliases = []
+
+[[entry]]
+slug = "java"
+name = "Java"
+aliases = []
+
+[[entry]]
+slug = "javascript"
+name = "JavaScript"
+aliases = ["JS"]
+
+[[entry]]
+slug = "typescript"
+name = "TypeScript"
+aliases = ["TS"]
+
+[[entry]]
+slug = "sql"
+name = "SQL"
+aliases = []
+
+[[entry]]
+slug = "postgresql"
+name = "PostgreSQL"
+aliases = ["Postgres"]
+
+[[entry]]
+slug = "mysql"
+name = "MySQL"
+aliases = []
+
+[[entry]]
+slug = "mongodb"
+name = "MongoDB"
+aliases = ["Mongo"]
+
+[[entry]]
+slug = "node-js"
+name = "Node.js"
+aliases = ["NodeJS"]
+
+[[entry]]
+slug = "react"
+name = "React"
+aliases = ["ReactJS", "React.js"]
+
+[[entry]]
+slug = "django"
+name = "Django"
+aliases = []
+
+[[entry]]
+slug = "pandas"
+name = "pandas"
+aliases = []
+
+[[entry]]
+slug = "numpy"
+name = "NumPy"
+aliases = []
+
+[[entry]]
+slug = "scikit-learn"
+name = "scikit-learn"
+aliases = ["sklearn"]
+
+[[entry]]
+slug = "tensorflow"
+name = "TensorFlow"
+aliases = []
+
+[[entry]]
+slug = "kafka"
+name = "Kafka"
+aliases = ["Apache Kafka"]
+
+[[entry]]
+slug = "spark"
+name = "Spark"
+aliases = ["PySpark"]
+
+[[entry]]
+slug = "kubernetes"
+name = "Kubernetes"
+aliases = ["k8s"]
+
+[[entry]]
+slug = "docker"
+name = "Docker"
+aliases = []
+
+[[entry]]
+slug = "terraform"
+name = "Terraform"
+aliases = []
+
+[[entry]]
+slug = "git"
+name = "Git"
+aliases = []
+
+[[entry]]
+slug = "github"
+name = "GitHub"
+aliases = []
+
+[[entry]]
+slug = "jira"
+name = "Jira"
+aliases = []
+
+[[entry]]
+slug = "aws"
+name = "AWS"
+aliases = ["Amazon Web Services"]
+
+[[entry]]
+slug = "gcp"
+name = "GCP"
+aliases = ["Google Cloud Platform"]
+
+[[entry]]
+slug = "azure"
+name = "Azure"
+aliases = ["Microsoft Azure"]
+
+[[entry]]
+slug = "ci-cd"
+name = "CI/CD"
+aliases = []
+
+[[entry]]
+slug = "a-b-testing"
+name = "A/B testing"
+aliases = ["AB testing"]
+
+[[entry]]
+slug = "excel"
+name = "Excel"
+aliases = ["Microsoft Excel"]
+
+[[entry]]
+slug = "power-bi"
+name = "Power BI"
+aliases = ["PowerBI"]
+
+[[entry]]
+slug = "tableau"
+name = "Tableau"
+aliases = []
+
+[[entry]]
+slug = "salesforce"
+name = "Salesforce"
+aliases = ["SFDC"]
+
+[[entry]]
+slug = "hubspot"
+name = "HubSpot"
+aliases = []
+
+[[entry]]
+slug = "zendesk"
+name = "Zendesk"
+aliases = []
+
+[[entry]]
+slug = "quickbooks"
+name = "QuickBooks"
+aliases = ["QBO"]
+
+[[entry]]
+slug = "sap"
+name = "SAP"
+aliases = []
+
+[[entry]]
+slug = "autocad"
+name = "AutoCAD"
+aliases = []
+
+[[entry]]
+slug = "revit"
+name = "Revit"
+aliases = []
+
+[[entry]]
+slug = "bluebeam"
+name = "Bluebeam"
+aliases = []
+
+[[entry]]
+slug = "procore"
+name = "Procore"
+aliases = []
+
+[[entry]]
+slug = "epic"
+name = "Epic"
+aliases = ["Epic EHR"]
+
+[[entry]]
+slug = "figma"
+name = "Figma"
+aliases = []
+
+[[entry]]
+slug = "google-classroom"
+name = "Google Classroom"
+aliases = []
+
+[[entry]]
+slug = "machine-learning"
+name = "machine learning"
+aliases = ["ML"]

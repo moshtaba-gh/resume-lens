@@ -16,9 +16,6 @@ from resume_lens.read import pdf as read_pdf_module
 
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
     return [
-        ("lexicon.key", lambda: lexicon.key("x")),
-        ("lexicon.Lexicon.match", lambda: Lexicon().match("x")),
-        ("lexicon.load_lexicon", lambda: lexicon.load_lexicon()),
         (
             "skills.extract_skills",
             lambda: skills.extract_skills((), (), FieldsResult(), Lexicon()),
@@ -61,6 +58,8 @@ def _public_callables() -> list[tuple[str, object]]:
                 continue
             targets.append((f"{module.__name__}.{name}", obj))
     targets.append(("lexicon.Lexicon.match", Lexicon.match))
+    targets.append(("lexicon.Lexicon.is_generic", Lexicon.is_generic))
+    targets.append(("lexicon.Lexicon.entry", Lexicon.entry))
     return targets
 
 

@@ -5,6 +5,9 @@ script never produces them. All content is invented (see fixture_content.py).
 
 Output is reproducible: reportlab runs with `invariant=1`, DOCX core properties have fixed dates
 and author, and every DOCX zip entry has a fixed timestamp.
+
+Run from the repo root as `uv run python -m tools.generate_fixtures` (the package form, because
+`tools/__init__.py` makes `tools` a package).
 """
 
 from __future__ import annotations
@@ -22,7 +25,14 @@ from docx.document import Document as DocxDocument
 from docx.enum.text import WD_BREAK
 from docx.oxml import parse_xml
 from docx.oxml.ns import qn
-from fixture_content import (
+from PIL import Image, ImageDraw, ImageFont
+from reportlab.lib import colors  # type: ignore[import-untyped]
+from reportlab.lib.pagesizes import letter  # type: ignore[import-untyped]
+from reportlab.lib.utils import ImageReader, simpleSplit  # type: ignore[import-untyped]
+from reportlab.pdfgen import canvas  # type: ignore[import-untyped]
+from reportlab.platypus import Table, TableStyle  # type: ignore[import-untyped]
+
+from tools.fixture_content import (
     ACCOUNTING,
     CONSTRUCTION,
     JOB_TEXTS,
@@ -34,12 +44,6 @@ from fixture_content import (
     TITLE_COMPANY,
     ContentSet,
 )
-from PIL import Image, ImageDraw, ImageFont
-from reportlab.lib import colors  # type: ignore[import-untyped]
-from reportlab.lib.pagesizes import letter  # type: ignore[import-untyped]
-from reportlab.lib.utils import ImageReader, simpleSplit  # type: ignore[import-untyped]
-from reportlab.pdfgen import canvas  # type: ignore[import-untyped]
-from reportlab.platypus import Table, TableStyle  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parent.parent
 RESUME_DIR = ROOT / "tests" / "fixtures" / "resumes"

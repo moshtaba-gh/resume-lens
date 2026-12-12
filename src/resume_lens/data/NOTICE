@@ -1,1 +1,9 @@
-resume-lens bundles no third-party data yet; story 5 adds attributions.
+resume-lens data notice
+
+The compiled dictionary (dictionary.json.gz) and canonical_names.lock in this package are built by tools/build_dictionary.py from:
+
+- Package supplement: curated in the resume-lens repository, MIT licence (same as the code).
+
+This build does not include data from ESCO or O*NET. When a release bundles them, this file is replaced by one that names each source, version, licence and link, and says the data was modified.
+
+The resume-lens code is MIT licensed.

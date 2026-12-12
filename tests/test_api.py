@@ -86,14 +86,13 @@ def test_pdf_with_magic_over_max_bytes_is_too_large() -> None:
 
 
 def test_ok_resume_stays_unreadable_until_scoring_lands() -> None:
-    # Stub behaviour: load_lexicon (story 5), extract_skills (6) and score (7, 8) still raise
-    # NotImplementedError, so an ok file is unreadable. The story that fills the last stub
-    # updates this test.
+    # Stub behaviour: extract_skills (6) and score (7, 8) still raise NotImplementedError,
+    # so an ok file is unreadable. The story that fills the last stub updates this test.
     assert analyze_resume(FIXTURES / "nursing_single.pdf").status == "unreadable"
 
 
 def test_job_text_too_short_to_judge_is_unreadable_until_lexicon() -> None:
-    # Lexicon stub; story 9 updates this test.
+    # extract_keywords stub raises (story 9); story 9 updates this test.
     assert analyze_job("text").status == "unreadable"
 
 

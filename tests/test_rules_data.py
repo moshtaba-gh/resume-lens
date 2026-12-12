@@ -28,6 +28,21 @@ def test_report_section_is_kept() -> None:
     assert isinstance(_section("report")["method_note"], str)
 
 
+def test_lexicon_table() -> None:
+    lexicon = _section("lexicon")
+    assert isinstance(lexicon["short_name_max_len"], int)
+    assert lexicon["short_name_max_len"] >= 1
+    assert isinstance(lexicon["short_name_neighbours"], str)
+    assert lexicon["short_name_neighbours"]
+    for key in ("vendor_prefixes", "vendor_keep_whole", "generic_words"):
+        assert _str_list(lexicon[key]), key
+    for key in ("vendor_prefixes", "vendor_keep_whole", "generic_words"):
+        for entry in lexicon[key]:
+            assert entry == entry.casefold(), entry
+            assert entry == " ".join(entry.split()), entry
+    assert all(" " not in word for word in lexicon["generic_words"])
+
+
 def test_read_section_numbers() -> None:
     read = _section("read")
     for key in ("sniff_bytes", "max_bytes", "max_pages", "min_text_chars"):

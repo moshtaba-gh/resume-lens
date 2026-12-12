@@ -5,6 +5,8 @@ from importlib.resources.abc import Traversable
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from resume_lens import rules
 from resume_lens.rules import (
     RULES_REVISION,
@@ -75,6 +77,15 @@ def test_exactly_four_pins_read_from_metadata() -> None:
     assert len(pins) == 4
     names = sorted(pin.split("==", 1)[0] for pin in pins)
     assert names == ["pdfminer.six", "pdfplumber", "pypdfium2", "python-docx"]
+
+
+def test_read_data() -> None:
+    notice = Path(rules.__file__).parent.parent / "data" / "NOTICE"
+    data = rules.read_data("NOTICE")
+    assert data
+    assert data == notice.read_bytes()
+    with pytest.raises(FileNotFoundError):
+        rules.read_data("missing")
 
 
 def test_method_note_is_non_empty_and_from_data() -> None:

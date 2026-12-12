@@ -31,6 +31,11 @@ def load_rules() -> dict[str, Any]:
     return parsed
 
 
+def read_data(name: str) -> bytes:
+    """Bytes of a file directly under data/ (e.g. the compiled dictionary)."""
+    return files("resume_lens").joinpath("data", name).read_bytes()
+
+
 def method_note() -> str:
     note: str = load_rules()["report"]["method_note"]
     return note
