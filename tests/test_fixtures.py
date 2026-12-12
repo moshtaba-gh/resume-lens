@@ -144,7 +144,10 @@ def test_job_fixtures_exist_with_expected_status() -> None:
         text_path = JOBS / f"{field}.txt"
         expected = expected_path(text_path)
         assert text_path.is_file(), text_path.name
-        assert _load(expected) == {"status": STATUS_OK}
+        data = _load(expected)
+        assert data["status"] == STATUS_OK
+        assert set(data) == {"status", "title", "terms", "keywords"}
+        assert data["terms"] == [k["term"] for k in data["keywords"]]
 
 
 @pytest.mark.parametrize("path", job_fixture_files(), ids=lambda p: p.name)

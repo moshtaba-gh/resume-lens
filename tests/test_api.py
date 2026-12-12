@@ -129,9 +129,31 @@ def test_focus_skills_go_through_the_lexicon() -> None:
     assert empty.to_json() == none.to_json()
 
 
-def test_job_text_too_short_to_judge_is_unreadable_until_lexicon() -> None:
-    # extract_keywords stub raises (story 9); story 9 updates this test.
-    assert analyze_job("text").status == "unreadable"
+def test_job_text_without_known_terms_is_ok_and_empty() -> None:
+    empty = analyze_job("")
+    assert empty.status == "ok"
+    assert empty.title is None
+    assert empty.keywords == []
+    # Story 9 AC 2 says title null here, but the AC 3 title rule makes a one-word first line
+    # a title. The rule is kept; this expectation follows it. Owner to decide (see report).
+    short = analyze_job("text")
+    assert short.status == "ok"
+    assert short.title == "text"
+    assert short.keywords == []
+
+
+def test_job_keywords_end_to_end() -> None:
+    report = analyze_job("Python Developer\nRequired: Python or Go.")
+    assert report.title == "Python Developer"
+    assert [(k.term, k.level, k.weight, k.group) for k in report.keywords] == [
+        ("Python", "required", 2.5, 1),
+        ("Go", "required", 2.0, 1),
+    ]
+
+
+def test_job_fixture_is_deterministic() -> None:
+    text = (FIXTURES.parent / "jobs" / "software.txt").read_text(encoding="utf-8")
+    assert analyze_job(text).to_json() == analyze_job(text).to_json()
 
 
 def test_french_job_text_is_not_english() -> None:

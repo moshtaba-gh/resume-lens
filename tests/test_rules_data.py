@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from resume_lens import rules
+from resume_lens.job.text import words
 from resume_lens.scoring.bullets import RULE_CHECKS
 
 
@@ -325,3 +326,39 @@ def test_scoring_findability_table() -> None:
     assert sum(contact_points.values()) == points["contact"]
 
     assert findability["rescale_to"] == 100
+
+
+def test_job_tables() -> None:
+    job = _section("job")
+    for key in ("title_labels", "title_reject_final_chars", "level_order", "or_gaps"):
+        assert _str_list(job[key]) and job[key], key
+        assert len(job[key]) == len(set(job[key])), key
+    assert job["level_order"] == ["required", "preferred", "unspecified"]
+
+    weights = job["weights"]
+    assert set(weights) == set(job["level_order"])
+    for level, value in weights.items():
+        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, level
+
+    bonus = job["title_bonus"]
+    assert isinstance(bonus["numerator"], int) and bonus["numerator"] >= 0
+    assert isinstance(bonus["denominator"], int) and bonus["denominator"] > 0
+
+    for key in ("title_max_words", "heading_max_words"):
+        assert isinstance(job[key], int) and not isinstance(job[key], bool) and job[key] >= 1, key
+    for key in ("lead_strip_chars", "trail_strip_chars", "sentence_end", "label_separator"):
+        assert isinstance(job[key], str) and job[key], key
+
+    headings = _section("job", "headings")
+    assert set(headings) == {"required", "preferred", "neutral"}
+    cues = _section("job", "cues")
+    assert set(cues) == {"required", "preferred"}
+    for table in (headings, cues):
+        for kind, phrases in table.items():
+            assert _str_list(phrases) and phrases, kind
+            for phrase in phrases:
+                assert phrase and phrase == phrase.casefold(), phrase
+                assert words(phrase), phrase
+
+    assert not set(headings["required"]) & set(headings["preferred"])
+    assert not set(cues["required"]) & set(cues["preferred"])

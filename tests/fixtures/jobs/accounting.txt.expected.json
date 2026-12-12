@@ -1,1 +1,1 @@
-{"status": "ok"}
+{"status": "ok", "title": null, "terms": ["Excel", "SAP"], "keywords": [{"term": "Excel", "canonical": "Excel", "level": "required", "weight": 2.0, "group": null}, {"term": "SAP", "canonical": "SAP", "level": "preferred", "weight": 1.0, "group": null}]}

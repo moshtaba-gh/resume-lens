@@ -2,31 +2,18 @@ from __future__ import annotations
 
 import inspect
 import typing
-from collections.abc import Callable
 
 import pytest
 
 from resume_lens import fields, job, layout, lexicon, read, scoring, sections, skills
+from resume_lens.job import text as job_text_module
+from resume_lens.job import title as job_title_module
 from resume_lens.lexicon import Lexicon
 from resume_lens.read import docx as read_docx_module
 from resume_lens.read import language as language_module
 from resume_lens.read import pdf as read_pdf_module
 from resume_lens.scoring import bullets as scoring_bullets_module
 from resume_lens.scoring import findability as scoring_findability_module
-
-
-def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
-    return [
-        ("job.extract_keywords", lambda: job.extract_keywords("x", Lexicon())),
-    ]
-
-
-@pytest.mark.parametrize(
-    ("name", "call"), _stub_calls(), ids=lambda v: v if isinstance(v, str) else ""
-)
-def test_stub_raises_not_implemented(name: str, call: Callable[[], object]) -> None:
-    with pytest.raises(NotImplementedError, match=r"^story \d+$"):
-        call()
 
 
 def _public_callables() -> list[tuple[str, object]]:
@@ -45,6 +32,8 @@ def _public_callables() -> list[tuple[str, object]]:
         scoring_bullets_module,
         scoring_findability_module,
         job,
+        job_text_module,
+        job_title_module,
     ):
         for name, obj in vars(module).items():
             if name.startswith("_") or not inspect.isfunction(obj):

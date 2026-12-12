@@ -17,6 +17,8 @@ from resume_lens.model import (
     Education,
     FieldsResult,
     FindabilityResult,
+    JobKeyword,
+    JobResult,
     LayoutResult,
     Line,
     Position,
@@ -24,10 +26,25 @@ from resume_lens.model import (
     Section,
     Skill,
 )
-from resume_lens.report import build_resume_report
+from resume_lens.report import build_job_report, build_resume_report
 from resume_lens.report.models import ResumeReport
-from resume_lens.report.schema import resume_report_schema
+from resume_lens.report.schema import job_report_schema, resume_report_schema
 from tests.test_schema import _validator
+
+
+def test_job_keywords_are_mapped() -> None:
+    result = JobResult(
+        title="X",
+        keywords=(JobKeyword("Python", "Python", "required", Fraction(5, 2), 1),),
+    )
+    report = build_job_report(STATUS_OK, result)
+    assert report.title == "X"
+    keyword = report.keywords[0]
+    assert (keyword.term, keyword.canonical, keyword.level) == ("Python", "Python", "required")
+    assert keyword.weight == 2.5
+    assert keyword.group == 1
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(job_report_schema()).validate(instance)
 
 
 def _fields() -> FieldsResult:

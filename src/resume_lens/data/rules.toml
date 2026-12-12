@@ -190,3 +190,26 @@ heading_kinds = ["summary", "experience", "education", "skills"]   # each earns 
 reading_order_penalties = { merged_columns = 25, text_box = 30, table = 35 }   # by warning code, once per code
 contact_points = { email = 6, phone = 3, link = 3, name = 3 }      # sum 15
 rescale_to = 100                      # without focus skills the remaining parts are scaled to this total
+
+[job]
+lead_strip_chars = " \t•·◦▪●○■*#-–—"   # removed from the start of a line or sentence before checks (bullets, markup)
+trail_strip_chars = " \t•·◦▪●○■-–—"    # removed from the end only; no "#" or "+", so "C#" keeps its "#"
+sentence_end = ".!?"                    # a sentence ends after one of these followed by whitespace
+label_separator = ":"
+heading_max_words = 6                   # a line or label with more words is not a heading or label
+title_labels = ["job title", "position", "role"]
+title_max_words = 10
+title_reject_final_chars = ["."]
+title_bonus = { numerator = 1, denominator = 2 }            # uncalibrated
+weights = { required = 2, preferred = 1, unspecified = 1 }  # uncalibrated
+level_order = ["required", "preferred", "unspecified"]      # strongest first
+or_gaps = ["or", "/", ", or", "or a", "or an", "or the", "and/or"]   # text between two matches that joins them
+
+[job.headings]    # whole-line headings and "label:" prefixes, lower case words
+required = ["required", "requirements", "required skills", "required qualifications", "minimum qualifications", "basic qualifications", "qualifications", "must have", "must haves", "what you need", "what we need", "what you bring", "essential", "essential skills", "essentials"]
+preferred = ["preferred", "preferred qualifications", "preferred skills", "nice to have", "nice to haves", "good to have", "bonus", "bonus points", "desirable", "desired", "desired skills", "a plus", "pluses"]
+neutral = ["responsibilities", "duties", "key responsibilities", "about us", "about the role", "about the job", "the role", "job description", "benefits", "what we offer", "what you will do", "overview", "summary"]
+
+[job.cues]        # wording inside one sentence, lower case, whole words, matched on word sequences
+required = ["must have", "must", "required", "requires", "require", "mandatory", "essential", "minimum"]
+preferred = ["nice to have", "a plus", "preferred", "desirable", "desired", "bonus", "ideally", "good to have", "an advantage"]
