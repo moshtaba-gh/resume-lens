@@ -1,0 +1,618 @@
+{
+  "$defs": {
+    "ReportBullet": {
+      "additionalProperties": false,
+      "properties": {
+        "advice": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
+        "bullet_id": {
+          "title": "Bullet Id",
+          "type": "integer"
+        },
+        "failed_rules": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Failed Rules",
+          "type": "array"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bullet_id",
+        "text",
+        "score",
+        "failed_rules",
+        "advice"
+      ],
+      "title": "ReportBullet",
+      "type": "object"
+    },
+    "ReportContact": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "links",
+        "location"
+      ],
+      "title": "ReportContact",
+      "type": "object"
+    },
+    "ReportEducation": {
+      "additionalProperties": false,
+      "properties": {
+        "degree": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Degree"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Institution"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        }
+      },
+      "required": [
+        "degree",
+        "field",
+        "institution",
+        "start",
+        "end"
+      ],
+      "title": "ReportEducation",
+      "type": "object"
+    },
+    "ReportFindability": {
+      "additionalProperties": false,
+      "properties": {
+        "focus_skills_provided": {
+          "title": "Focus Skills Provided",
+          "type": "boolean"
+        },
+        "parts": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Parts",
+          "type": "object",
+          "x-known-values": [
+            "headings",
+            "reading_order",
+            "contact",
+            "focus_skills"
+          ]
+        },
+        "rescaled": {
+          "title": "Rescaled",
+          "type": "boolean"
+        },
+        "total": {
+          "title": "Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "total",
+        "parts",
+        "focus_skills_provided",
+        "rescaled"
+      ],
+      "title": "ReportFindability",
+      "type": "object"
+    },
+    "ReportPosition": {
+      "additionalProperties": false,
+      "properties": {
+        "bullets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ReportBullet"
+          },
+          "title": "Bullets",
+          "type": "array"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company"
+        },
+        "current": {
+          "default": false,
+          "title": "Current",
+          "type": "boolean"
+        },
+        "duration_months": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Months"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End"
+        },
+        "skills": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title"
+        }
+      },
+      "required": [
+        "title",
+        "company",
+        "start",
+        "end",
+        "current",
+        "duration_months",
+        "bullets",
+        "skills"
+      ],
+      "title": "ReportPosition",
+      "type": "object"
+    },
+    "ReportSection": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "title": "End",
+          "type": "integer"
+        },
+        "heading": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string",
+          "x-known-values": [
+            "header",
+            "summary",
+            "experience",
+            "education",
+            "skills",
+            "projects",
+            "certifications",
+            "other"
+          ]
+        },
+        "start": {
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "heading",
+        "start",
+        "end"
+      ],
+      "title": "ReportSection",
+      "type": "object"
+    },
+    "ReportSkill": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "origin": {
+          "title": "Origin",
+          "type": "string",
+          "x-known-values": [
+            "declared",
+            "found"
+          ]
+        },
+        "positions": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Positions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "canonical",
+        "origin",
+        "positions"
+      ],
+      "title": "ReportSkill",
+      "type": "object"
+    },
+    "ReportWarning": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string",
+          "x-known-values": [
+            "two_columns",
+            "merged_columns",
+            "table",
+            "text_box"
+          ]
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        }
+      },
+      "required": [
+        "code",
+        "page",
+        "excerpt"
+      ],
+      "title": "ReportWarning",
+      "type": "object"
+    }
+  },
+  "$id": "urn:resume-lens:schema:resume-report:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bullet_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bullet Score"
+    },
+    "contact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportContact"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "education": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportEducation"
+      },
+      "title": "Education",
+      "type": "array"
+    },
+    "findability": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportFindability"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "method_note": {
+      "title": "Method Note",
+      "type": "string"
+    },
+    "open_ended_since": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Open Ended Since"
+    },
+    "positions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportPosition"
+      },
+      "title": "Positions",
+      "type": "array"
+    },
+    "rules_version": {
+      "title": "Rules Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sections": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportSection"
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "skills": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportSkill"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "x-known-values": [
+        "ok",
+        "not_english",
+        "no_text_layer",
+        "unreadable",
+        "too_large"
+      ]
+    },
+    "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+    },
+    "total_experience_months": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Total Experience Months"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rules_version",
+    "schema_version",
+    "status",
+    "method_note",
+    "text",
+    "warnings",
+    "sections",
+    "contact",
+    "positions",
+    "total_experience_months",
+    "open_ended_since",
+    "education",
+    "skills",
+    "bullet_score",
+    "findability"
+  ],
+  "title": "ResumeReport",
+  "type": "object"
+}

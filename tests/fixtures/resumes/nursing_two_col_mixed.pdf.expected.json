@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "warnings": [{"code": "two_columns"}, {"code": "merged_columns"}],
+  "sections": [
+    {"kind": "header"},
+    {"kind": "skills"},
+    {"kind": "education"},
+    {"kind": "summary"},
+    {"kind": "experience"}
+  ]
+}

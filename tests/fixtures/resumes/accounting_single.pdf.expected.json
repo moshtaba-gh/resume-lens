@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "warnings": [],
+  "sections": [
+    {"kind": "header"},
+    {"kind": "summary"},
+    {"kind": "experience"},
+    {"kind": "education"},
+    {"kind": "skills"}
+  ]
+}
