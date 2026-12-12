@@ -274,7 +274,16 @@ def read_docx(data: bytes) -> ReadResult:
     word = docx.Document(io.BytesIO(data))
     body = word.element.body
     builder = _Builder()
-    section_start = 0
+    # Page header of the first section (first-page header when defined, else the default one).
+    section = word.sections[0]
+    candidates = [section.first_page_header] if section.different_first_page_header_footer else []
+    candidates.append(section.header)
+    for header in candidates:
+        if not header.is_linked_to_previous:  # a real header definition exists
+            builder.emit_container(header._element)  # w:hdr; no public accessor
+            break
+    builder.pending_sections.clear()
+    section_start = len(builder.paragraphs)  # header paragraphs are not part of the column region
 
     def close_section(sect_pr: Any) -> None:
         nonlocal section_start

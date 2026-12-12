@@ -7,5 +7,52 @@
     {"kind": "experience", "start": 4, "end": 14},
     {"kind": "education", "start": 14, "end": 17},
     {"kind": "skills", "start": 17, "end": 19}
-  ]
+  ],
+  "contact": {
+    "name": "Morgan Sample",
+    "email": "morgan.sample@example.com",
+    "phone": "555-0101",
+    "links": [
+      "linkedin.com/in/morgan-sample"
+    ],
+    "location": "Westbrook"
+  },
+  "positions": [
+    {
+      "title": "Senior Accountant",
+      "company": "Northwind Ledger",
+      "start": "2020-12",
+      "end": null,
+      "current": true,
+      "duration_months": null,
+      "bullets": [
+        "Own the month-end close for three legal entities.",
+        "Reconcile bank and intercompany accounts within five business days.",
+        "Prepare a monthly variance analysis for the finance leadership team."
+      ]
+    },
+    {
+      "title": "Staff Accountant",
+      "company": "Summit Retail Group",
+      "start": "2018-02",
+      "end": "2020-11",
+      "current": false,
+      "duration_months": 34,
+      "bullets": [
+        "Processed accounts payable and receivable for twelve stores.",
+        "Maintained the fixed asset register and depreciation schedules."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Business Administration",
+      "field": "Accounting",
+      "institution": "Westbrook University",
+      "start": "2013",
+      "end": "2017"
+    }
+  ],
+  "total_experience_months": 34,
+  "open_ended_since": "2020-12"
 }

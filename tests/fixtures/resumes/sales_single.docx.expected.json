@@ -7,5 +7,52 @@
     {"kind": "experience", "start": 4, "end": 14},
     {"kind": "education", "start": 14, "end": 17},
     {"kind": "skills", "start": 17, "end": 19}
-  ]
+  ],
+  "contact": {
+    "name": "Taylor Fictional",
+    "email": "taylor.fictional@example.com",
+    "phone": "555-0104",
+    "links": [
+      "linkedin.com/in/taylor-fictional"
+    ],
+    "location": "Harborview"
+  },
+  "positions": [
+    {
+      "title": "Account Executive",
+      "company": "Bluewater Software",
+      "start": "2019",
+      "end": null,
+      "current": true,
+      "duration_months": null,
+      "bullets": [
+        "Manage a pipeline of 60 to 80 opportunities across three regions.",
+        "Exceeded annual quota in four of the last five years.",
+        "Negotiate contracts with procurement and legal teams."
+      ]
+    },
+    {
+      "title": "Sales Representative",
+      "company": "Greenfield Supplies",
+      "start": "2016",
+      "end": "2020",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Opened new accounts and grew repeat orders by 25 percent.",
+        "Presented product demonstrations to buyers and operations managers."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Arts",
+      "field": "Communications",
+      "institution": "Harborview State University",
+      "start": "2012",
+      "end": "2016"
+    }
+  ],
+  "total_experience_months": null,
+  "open_ended_since": "2019"
 }

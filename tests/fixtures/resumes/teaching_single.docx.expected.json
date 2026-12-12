@@ -7,5 +7,52 @@
     {"kind": "experience", "start": 4, "end": 14},
     {"kind": "education", "start": 14, "end": 17},
     {"kind": "skills", "start": 17, "end": 19}
-  ]
+  ],
+  "contact": {
+    "name": "Riley Mockton",
+    "email": "riley.mockton@example.com",
+    "phone": "555-0103",
+    "links": [
+      "linkedin.com/in/riley-mockton"
+    ],
+    "location": "Eastvale"
+  },
+  "positions": [
+    {
+      "title": "Mathematics Teacher",
+      "company": "Eastvale High School",
+      "start": "2018",
+      "end": "2022",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Plan units with clear learning goals and regular checks for understanding.",
+        "Lead the department's end-of-year assessment review.",
+        "Run after-school sessions for students who need extra support."
+      ]
+    },
+    {
+      "title": "Math Teacher",
+      "company": "Lakeview Middle School",
+      "start": "2015",
+      "end": "2019",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Taught algebra and geometry to classes of up to 30 students.",
+        "Introduced weekly problem sets that raised pass rates."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Master of Education",
+      "field": "Secondary Mathematics",
+      "institution": "Eastvale University",
+      "start": "2012",
+      "end": "2014"
+    }
+  ],
+  "total_experience_months": null,
+  "open_ended_since": null
 }

@@ -7,5 +7,65 @@
     {"kind": "experience", "start": 4, "end": 19},
     {"kind": "education", "start": 19, "end": 22},
     {"kind": "skills", "start": 22, "end": 24}
-  ]
+  ],
+  "contact": {
+    "name": "Jordan Example",
+    "email": "jordan.example@example.com",
+    "phone": "555-0100",
+    "links": [
+      "linkedin.com/in/jordan-example"
+    ],
+    "location": "Riverton"
+  },
+  "positions": [
+    {
+      "title": "Registered Nurse",
+      "company": "Lakeside Medical Center",
+      "start": "2021-04",
+      "end": null,
+      "current": true,
+      "duration_months": null,
+      "bullets": [
+        "Assess and monitor up to five patients per shift and escalate changes early.",
+        "Administer medications and document doses in the electronic health record.",
+        "Teach discharge care plans to patients and their families."
+      ]
+    },
+    {
+      "title": "Staff Nurse",
+      "company": "Harbor Community Hospital",
+      "start": "2019-01",
+      "end": "2021-03",
+      "current": false,
+      "duration_months": 27,
+      "bullets": [
+        "Supported telemetry patients on a cardiac step-down unit.",
+        "Led shift huddles that cut handoff errors by a third.",
+        "Completed wound care and infection control audits each quarter."
+      ]
+    },
+    {
+      "title": "Nursing Assistant",
+      "company": "Pine Ridge Care Home",
+      "start": "2015-06",
+      "end": "2018-12",
+      "current": false,
+      "duration_months": 43,
+      "bullets": [
+        "Helped residents with daily living tasks and mobility.",
+        "Recorded vital signs and reported changes to the charge nurse."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Nursing",
+      "institution": "Northfield State College",
+      "start": "2011",
+      "end": "2015"
+    }
+  ],
+  "total_experience_months": 70,
+  "open_ended_since": "2021-04"
 }

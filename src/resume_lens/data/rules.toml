@@ -66,3 +66,55 @@ skills = ["skills", "technical skills", "key skills", "core skills", "relevant s
 projects = ["projects", "personal projects", "selected projects", "key projects", "academic projects"]
 certifications = ["certifications", "certificates", "licenses", "licences", "licenses and certifications", "certifications and licenses", "training", "courses"]
 other = ["awards", "honors", "honours", "achievements", "languages", "interests", "hobbies", "volunteer", "volunteering", "volunteer experience", "publications", "references", "activities", "additional information", "memberships", "affiliations"]
+
+[fields.contact]
+scan_lines = 12                       # header lines searched, at most
+name_min_words = 2
+name_max_words = 5
+name_skip_lines = ["resume", "curriculum vitae", "cv"]   # casefolded whole-line text, never a name
+name_word_pattern = '''^[^\W\d_]+(?:['’.\-][^\W\d_]+)*\.?$'''
+email_pattern = '[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}'
+link_pattern = 'https?://[^\s|,;]+|(?<![\w@.\-])(?:www\.)?(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+(?:com|org|net|io|dev|me|co|app|info|page|site|online)(?![A-Za-z0-9])(?:/[^\s|,;]*)?'
+link_strip_chars = ".,;:)("
+phone_pattern = '\+?\(?\d[\d\s().\-]{5,}\d'
+phone_min_digits = 7
+phone_max_digits = 15
+phone_reject_pattern = '^(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|\w+)$'   # a year range is not a phone
+separators = ["|", "•", "·", ";"]     # split a contact line into parts
+strip_chars = " \t:,-–—"
+location_labels = ["location:", "address:", "based in"]   # casefolded prefix of a part
+location_pattern = '''^[A-Z][A-Za-z.'\-]*(?: [A-Za-z.'\-]+){0,3}$'''
+location_comma_pattern = '''^[A-Z][A-Za-z.'\-]*(?: [A-Za-z.'\-]+){0,2}, ?[A-Z][A-Za-z.'\-]*(?: [A-Za-z.'\-]+){0,2}(?: \d{4,6})?$'''
+location_reject_words = ["linkedin", "github", "portfolio", "website", "email", "phone", "tel", "mobile", "resume", "cv"]
+
+[fields.dates]
+year = '(?:19|20)\d{2}'
+months = { jan = 1, january = 1, feb = 2, february = 2, mar = 3, march = 3, apr = 4, april = 4, may = 5, jun = 6, june = 6, jul = 7, july = 7, aug = 8, august = 8, sep = 9, sept = 9, september = 9, oct = 10, october = 10, nov = 11, november = 11, dec = 12, december = 12 }
+present_words = ["present", "current", "now", "today", "ongoing"]
+range_separators = ["-", "–", "—", "to", "until", "till"]   # the whole text between two tokens, stripped and casefolded
+# Tried in this order at each position; group names are fixed (code reads them).
+token_patterns = [
+  '\b(?P<name>{months})\.?,?\s+(?P<year>{year})',
+  '(?P<m1>\d{1,2})\s*/\s*(?P<y1>{year})',
+  '(?P<y2>{year})\s*[-/.]\s*(?P<m2>0[1-9]|1[0-2])',
+  '(?P<y3>{year})',
+]
+
+[fields.positions]
+head_separators = [" - ", " – ", " — ", " | ", " at ", " @ ", ", "]   # priority order, first one present wins
+head_strip_chars = " |,;:–—-•·\t"          # no brackets: "(Remote)" and "(Contract)" are kept
+header_max_words = 12                 # words of a header line outside its date range
+date_line_max_words = 5               # words left on a date line once the range is removed
+default_order = "title-company"       # used when no header decides ("title-company" or "company-title")
+skill_line_labels = ["stack", "tech stack", "tools", "tools and technologies", "technologies", "environment"]
+title_words = ["engineer", "developer", "manager", "nurse", "assistant", "teacher", "accountant", "supervisor", "carpenter", "representative", "executive", "director", "analyst", "specialist", "coordinator", "officer", "technician", "consultant", "administrator", "associate", "lead", "intern", "clerk", "driver", "designer", "architect", "instructor", "professor", "tutor", "therapist", "pharmacist", "electrician", "plumber", "foreman", "operator", "scientist", "researcher", "editor", "writer", "agent", "advisor", "adviser", "auditor", "controller", "bookkeeper", "cashier", "cook", "chef", "mechanic", "laborer", "labourer", "superintendent", "estimator", "paralegal", "attorney", "counselor", "counsellor", "principal", "aide", "practitioner", "physician", "surgeon", "dentist", "recruiter", "buyer", "planner", "strategist", "trainer", "president", "chief", "founder", "owner"]
+company_words = ["inc", "llc", "ltd", "corp", "corporation", "company", "co", "group", "hospital", "clinic", "school", "university", "college", "academy", "institute", "center", "centre", "bank", "labs", "lab", "systems", "solutions", "technologies", "services", "holdings", "builders", "construction", "software", "analytics", "digital", "supplies", "retail", "home", "agency", "studio", "foundation", "partners", "industries", "enterprises", "associates", "stores", "market", "pharmacy", "restaurant", "hotel", "church", "district", "department", "council", "authority", "ministry"]
+
+[fields.education]
+part_separators = ["|", " - ", " – ", " — ", ";"]
+empty_brackets_pattern = '\(\s*\)|\[\s*\]'   # brackets left empty once a date is removed
+strip_chars = " |,;:–—-•·\t"          # no brackets: "(Accounting)" must keep its parentheses
+field_paren_pattern = '^(?P<degree>.*?)\s*\((?P<field>[^)]+)\)\s*$'
+field_separators = [" in "]           # first one present splits "Bachelor of Science in Nursing"
+degree_words = ["bachelor", "bachelors", "master", "masters", "associate", "doctor", "doctorate", "phd", "diploma", "certificate", "mba", "bsc", "msc", "ba", "bs", "ma", "ms", "bba", "beng", "meng", "bed", "med", "ged", "degree"]
+institution_words = ["university", "college", "school", "institute", "academy", "polytechnic", "conservatory", "seminary"]

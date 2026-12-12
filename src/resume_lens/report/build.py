@@ -6,19 +6,26 @@ status, `rules_version`, `method_note` and `schema_version`.
 
 from __future__ import annotations
 
+from typing import Any
+
 from resume_lens import rules
 from resume_lens.model import (
     STATUS_OK,
     FieldsResult,
     JobResult,
     LayoutResult,
+    Position,
     ScoringResult,
     Section,
     Skill,
 )
 from resume_lens.report.models import (
     JobReport,
+    ReportBullet,
+    ReportContact,
+    ReportEducation,
     ReportKeyword,
+    ReportPosition,
     ReportSection,
     ReportWarning,
     ResumeReport,
@@ -37,7 +44,25 @@ def build_resume_report(
     method_note = rules.method_note()
     if status != STATUS_OK or layout is None:
         return ResumeReport(rules_version=rules_version, status=status, method_note=method_note)
-    # Contact, positions, skills and scores are mapped by stories 4-8.
+    # Skills and scores are mapped by stories 6-8; `skills` and `bullet_score` keep their defaults.
+    fields_part: dict[str, Any] = {}
+    if fields is not None:
+        fields_part = {
+            "contact": _contact(fields),
+            "positions": [_position(p) for p in fields.positions],
+            "total_experience_months": fields.total_experience_months,
+            "open_ended_since": fields.open_ended_since,
+            "education": [
+                ReportEducation(
+                    degree=e.degree,
+                    field=e.field,
+                    institution=e.institution,
+                    start=e.start,
+                    end=e.end,
+                )
+                for e in fields.education
+            ],
+        }
     return ResumeReport(
         rules_version=rules_version,
         status=status,
@@ -50,6 +75,32 @@ def build_resume_report(
             ReportSection(kind=s.kind, heading=s.heading_text, start=s.start, end=s.end)
             for s in sections
         ],
+        **fields_part,
+    )
+
+
+def _contact(fields: FieldsResult) -> ReportContact | None:
+    contact = fields.contact
+    if contact is None:
+        return None
+    return ReportContact(
+        name=contact.name,
+        email=contact.email,
+        phone=contact.phone,
+        links=list(contact.links),
+        location=contact.location,
+    )
+
+
+def _position(position: Position) -> ReportPosition:
+    return ReportPosition(
+        title=position.title,
+        company=position.company,
+        start=position.start,
+        end=position.end,
+        current=position.current,
+        duration_months=position.duration_months,
+        bullets=[ReportBullet(bullet_id=b.bullet_id, text=b.text) for b in position.bullets],
     )
 
 

@@ -508,3 +508,112 @@ def test_full_width_shaded_band_around_a_heading_is_not_a_text_box() -> None:
     document = read(buf.getvalue()).document
     assert document is not None
     assert [r for r in document.regions if r.kind == "text_box"] == []
+
+
+# --- DOCX page header (story 4): the first section's header is read before the body ---------
+
+_BODY_LONG = "Registered nurse with six years of experience on medical and surgical wards."
+
+
+def test_header_paragraph_comes_first_with_id_zero_on_page_one() -> None:
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.header.is_linked_to_previous = False
+        section.header.paragraphs[0].text = "jane@x.org | 555-0134"
+        document.add_paragraph("Jane Doe")
+        document.add_paragraph(_BODY_LONG)
+
+    document = read(_docx(build)).document
+    assert document is not None
+    assert [p.text for p in document.paragraphs] == [
+        "jane@x.org | 555-0134",
+        "Jane Doe",
+        _BODY_LONG,
+    ]
+    assert [p.id for p in document.paragraphs] == [0, 1, 2]
+    assert document.paragraphs[0].page == 1
+
+
+def test_no_header_definition_gives_the_same_paragraphs_as_before() -> None:
+    lines = ["Jane Doe", _BODY_LONG]
+    document = read(_simple_docx(lines)).document
+    assert document is not None
+    assert [p.text for p in document.paragraphs] == lines
+
+
+def test_first_page_header_is_read_and_the_default_header_is_not() -> None:
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.different_first_page_header_footer = True
+        section.first_page_header.is_linked_to_previous = False
+        section.first_page_header.paragraphs[0].text = "First page contact"
+        section.header.is_linked_to_previous = False
+        section.header.paragraphs[0].text = "Default header text"
+        document.add_paragraph(_BODY_LONG)
+
+    document = read(_docx(build)).document
+    assert document is not None
+    texts = [p.text for p in document.paragraphs]
+    assert texts == ["First page contact", _BODY_LONG]
+
+
+def test_footer_is_not_read() -> None:
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.footer.is_linked_to_previous = False
+        section.footer.paragraphs[0].text = "Footer text 2019"
+        document.add_paragraph(_BODY_LONG)
+
+    document = read(_docx(build)).document
+    assert document is not None
+    assert [p.text for p in document.paragraphs] == [_BODY_LONG]
+
+
+def test_header_text_appears_once() -> None:
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.header.is_linked_to_previous = False
+        section.header.paragraphs[0].text = "jane@x.org"
+        document.add_paragraph(_BODY_LONG)
+
+    document = read(_docx(build)).document
+    assert document is not None
+    assert [p.text for p in document.paragraphs].count("jane@x.org") == 1
+
+
+def test_header_is_not_part_of_the_columns_region() -> None:
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.header.is_linked_to_previous = False
+        section.header.paragraphs[0].text = "jane@x.org | 555-0134"
+        document.add_paragraph("Skills in the left column")
+        document.add_paragraph("Education in the right column")
+        sect = document.element.body.find(qn("w:sectPr"))
+        sect.find(qn("w:cols")).set(qn("w:num"), "2")
+
+    document = read(_docx(build)).document
+    assert document is not None
+    assert [r.kind for r in document.regions] == ["columns"]
+    assert document.regions[0].ids == (1, 2)
+
+
+def test_contact_in_the_header_reaches_the_fields() -> None:
+    from resume_lens.fields import extract_fields
+    from resume_lens.layout import layout
+    from resume_lens.sections import split_sections
+
+    def build(document: Any) -> None:
+        section = document.sections[0]
+        section.header.is_linked_to_previous = False
+        section.header.paragraphs[0].text = "jane@x.org | 555-0134"
+        document.add_paragraph("Jane Doe")
+        document.add_paragraph("Summary")
+        document.add_paragraph(_BODY_LONG)
+
+    document = read(_docx(build)).document
+    assert document is not None
+    lay = layout(document)
+    result = extract_fields(lay.lines, split_sections(lay.lines))
+    assert result.contact is not None
+    assert result.contact.name == "Jane Doe"
+    assert result.contact.email == "jane@x.org"

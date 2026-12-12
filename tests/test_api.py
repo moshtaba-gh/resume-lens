@@ -85,9 +85,10 @@ def test_pdf_with_magic_over_max_bytes_is_too_large() -> None:
     assert analyze_resume(b"%PDF-" + b"0" * (max_bytes + 1)).status == "too_large"
 
 
-def test_ok_resume_stays_unreadable_until_story_4() -> None:
-    # Stub behaviour: fields.extract_fields raises NotImplementedError, so an ok file is
-    # unreadable. Story 4 updates this test.
+def test_ok_resume_stays_unreadable_until_scoring_lands() -> None:
+    # Stub behaviour: load_lexicon (story 5), extract_skills (6) and score (7, 8) still raise
+    # NotImplementedError, so an ok file is unreadable. The story that fills the last stub
+    # updates this test.
     assert analyze_resume(FIXTURES / "nursing_single.pdf").status == "unreadable"
 
 

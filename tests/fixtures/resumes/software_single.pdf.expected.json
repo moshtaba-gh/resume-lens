@@ -7,5 +7,64 @@
     {"kind": "experience", "start": 5, "end": 19},
     {"kind": "education", "start": 19, "end": 22},
     {"kind": "skills", "start": 22, "end": 24}
-  ]
+  ],
+  "contact": {
+    "name": "Avery Testcase",
+    "email": "avery.testcase@example.com",
+    "phone": "555-0105",
+    "links": [
+      "github.com/avery-testcase"
+    ],
+    "location": "Lakeshore"
+  },
+  "positions": [
+    {
+      "title": "Software Engineer",
+      "company": "Quillstone Labs",
+      "start": "2021-06",
+      "end": null,
+      "current": true,
+      "duration_months": null,
+      "bullets": [
+        "Build and maintain REST APIs for a document platform.",
+        "Cut nightly job run time by half with better indexing.",
+        "Review code and mentor two junior engineers."
+      ]
+    },
+    {
+      "title": "Junior Developer",
+      "company": "Brightpath Analytics",
+      "start": "2019",
+      "end": "2021",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Added dashboards and reports used by the operations team.",
+        "Wrote automated tests that reduced production incidents."
+      ]
+    },
+    {
+      "title": "Web Developer",
+      "company": "Tallgrass Digital",
+      "start": "2016-03",
+      "end": "2018-12",
+      "current": false,
+      "duration_months": 34,
+      "bullets": [
+        "Built responsive sites and internal tools in JavaScript.",
+        "Maintained a Python script that generated weekly sales exports."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science",
+      "institution": "Lakeshore Institute of Technology",
+      "start": "2012",
+      "end": "2016"
+    }
+  ],
+  "total_experience_months": 34,
+  "open_ended_since": "2021-06"
 }

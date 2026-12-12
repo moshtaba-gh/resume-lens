@@ -7,5 +7,52 @@
     {"kind": "experience", "start": 5, "end": 15},
     {"kind": "education", "start": 15, "end": 18},
     {"kind": "skills", "start": 18, "end": 20}
-  ]
+  ],
+  "contact": {
+    "name": "Casey Placeholder",
+    "email": "casey.placeholder@example.com",
+    "phone": "555-0102",
+    "links": [
+      "linkedin.com/in/casey-placeholder"
+    ],
+    "location": "Millbrook"
+  },
+  "positions": [
+    {
+      "title": "Site Supervisor",
+      "company": "Ironwood Builders",
+      "start": "2017",
+      "end": "2021",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Coordinated five subcontract crews across three active sites.",
+        "Ran weekly safety walks and kept an incident-free record for two years.",
+        "Tracked material orders against the project budget."
+      ]
+    },
+    {
+      "title": "Carpenter",
+      "company": "Cedar Point Construction",
+      "start": "2012",
+      "end": "2016",
+      "current": false,
+      "duration_months": null,
+      "bullets": [
+        "Framed walls, roofs and stairs for new homes.",
+        "Read blueprints and checked measurements before each cut."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Certificate",
+      "field": "Construction Management",
+      "institution": "Millbrook Technical College",
+      "start": "2009",
+      "end": "2011"
+    }
+  ],
+  "total_experience_months": null,
+  "open_ended_since": null
 }

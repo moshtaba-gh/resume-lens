@@ -1,0 +1,131 @@
+"""Mapping of FieldsResult into the resume report (story 4, report/build.py)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from resume_lens.model import (
+    STATUS_NOT_ENGLISH,
+    STATUS_OK,
+    Bullet,
+    Contact,
+    Education,
+    FieldsResult,
+    LayoutResult,
+    Line,
+    Position,
+    Section,
+)
+from resume_lens.report import build_resume_report
+from resume_lens.report.schema import resume_report_schema
+from tests.test_schema import _validator
+
+
+def _fields() -> FieldsResult:
+    bullet = Bullet(bullet_id=8, lines=(8, 9), text="Assess patients and escalate early.")
+    position = Position(
+        title="Registered Nurse",
+        company="Lakeside Medical Center",
+        start="2021-04",
+        end=None,
+        current=True,
+        duration_months=None,
+        bullets=(bullet,),
+        skill_lines=(10,),
+    )
+    past = Position(
+        title="Staff Nurse",
+        company="Harbor Community Hospital",
+        start="2019-01",
+        end="2021-03",
+        current=False,
+        duration_months=27,
+    )
+    return FieldsResult(
+        contact=Contact(
+            name="Jordan Example",
+            email="jordan.example@example.com",
+            phone="555-0100",
+            location="Riverton",
+            links=("linkedin.com/in/jordan-example",),
+        ),
+        positions=(position, past),
+        education=(
+            Education(
+                degree="Bachelor of Science",
+                field="Nursing",
+                institution="Northfield State College",
+                start="2011",
+                end="2015",
+            ),
+        ),
+        total_experience_months=27,
+        open_ended_since="2021-04",
+    )
+
+
+def _layout() -> LayoutResult:
+    lines = (Line(index=0, text="Jordan Example", page=1), Line(index=1, text="Summary", page=1))
+    return LayoutResult(lines=lines)
+
+
+def _sections() -> tuple[Section, ...]:
+    return (Section(kind="header", heading_line=None, heading_text=None, start=0, end=1),)
+
+
+def test_fields_are_mapped_into_the_report() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields()
+    )
+    assert report.contact is not None
+    assert report.contact.name == "Jordan Example"
+    assert report.contact.links == ["linkedin.com/in/jordan-example"]
+    assert report.contact.location == "Riverton"
+    assert [(p.title, p.company, p.current) for p in report.positions] == [
+        ("Registered Nurse", "Lakeside Medical Center", True),
+        ("Staff Nurse", "Harbor Community Hospital", False),
+    ]
+    first = report.positions[0]
+    assert first.skills == []
+    assert [(b.bullet_id, b.text, b.score, b.failed_rules, b.advice) for b in first.bullets] == [
+        (8, "Assess patients and escalate early.", None, [], [])
+    ]
+    assert report.positions[1].duration_months == 27
+    assert [(e.degree, e.field, e.start, e.end) for e in report.education] == [
+        ("Bachelor of Science", "Nursing", "2011", "2015")
+    ]
+    assert report.total_experience_months == 27
+    assert report.open_ended_since == "2021-04"
+
+
+def test_fields_none_keeps_the_defaults() -> None:
+    report = build_resume_report(STATUS_OK, layout=_layout(), sections=_sections(), fields=None)
+    assert report.contact is None
+    assert report.positions == []
+    assert report.education == []
+    assert report.total_experience_months is None
+    assert report.open_ended_since is None
+
+
+def test_a_contact_that_is_none_maps_to_none() -> None:
+    report = build_resume_report(STATUS_OK, layout=_layout(), fields=FieldsResult())
+    assert report.contact is None
+
+
+@pytest.mark.parametrize("status", [STATUS_NOT_ENGLISH, "unreadable", "too_large"])
+def test_non_ok_status_ignores_fields(status: str) -> None:
+    report = build_resume_report(status, layout=_layout(), sections=_sections(), fields=_fields())
+    assert report.contact is None
+    assert report.positions == []
+    assert report.education == []
+
+
+def test_the_report_with_fields_validates_against_the_committed_schema() -> None:
+    report = build_resume_report(
+        STATUS_OK, layout=_layout(), sections=_sections(), fields=_fields()
+    )
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(resume_report_schema()).validate(instance)

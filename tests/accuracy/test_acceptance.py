@@ -1,8 +1,8 @@
 """End-to-end acceptance checks over the resume fixtures.
 
 Determinism and timing run now. Story 3 enabled the section boundaries and section kinds tests.
-The other accuracy assertions are present but skipped; each owning story removes its skip when its
-stage is implemented.
+Story 4 enabled the positions test and added exact contact, positions, education and totals
+checks for the 17 single-column resumes. The skills and job tests keep their skips (stories 6, 9).
 """
 
 from __future__ import annotations
@@ -14,9 +14,11 @@ from typing import Any
 import pytest
 
 from resume_lens import analyze_resume
+from resume_lens.fields import extract_fields
 from resume_lens.layout import layout
-from resume_lens.model import LayoutResult, ReadResult
+from resume_lens.model import STATUS_OK, LayoutResult, ReadResult
 from resume_lens.read import read
+from resume_lens.report import build_resume_report
 from resume_lens.sections import split_sections
 from tests.accuracy import thresholds
 from tests.accuracy.harness import (
@@ -59,6 +61,17 @@ def _read_and_layout(path: Path) -> tuple[ReadResult, LayoutResult | None]:
     if result.document is None:
         return result, None
     return result, layout(result.document)
+
+
+def _fields_report(path: Path) -> dict[str, Any]:
+    """The report up to story 4 (no skills or scores). `analyze_resume` stays `unreadable`."""
+    _, lay = _read_and_layout(path)
+    assert lay is not None
+    sections = split_sections(lay.lines)
+    fields = extract_fields(lay.lines, sections)
+    report = build_resume_report(STATUS_OK, layout=lay, sections=sections, fields=fields)
+    loaded: dict[str, Any] = json.loads(report.to_json())
+    return loaded
 
 
 @pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)
@@ -119,14 +132,57 @@ def test_section_kinds_match_expected(fixture: Path) -> None:
     assert kinds == [s["kind"] for s in expected["sections"]]
 
 
-@pytest.mark.skip(reason="story 4")
 @pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
 def test_positions_and_dates_meet_threshold(fixture: Path) -> None:
-    """Story 4 adds `positions` to each resume's expected JSON."""
+    """Story 4 added `positions` to each single-column resume's expected JSON."""
     expected = load_expected(expected_path(fixture))
-    actual = _report(fixture)
+    actual = _fields_report(fixture)
     score = position_accuracy(expected["positions"], actual["positions"])
     assert score >= thresholds.POSITIONS_AND_DATES
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_contact_matches_expected(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    assert "contact" in expected, f"{fixture.name}: no hand-written contact"
+    contact = _fields_report(fixture)["contact"]
+    for key in ("name", "email", "phone", "links", "location"):
+        assert contact[key] == expected["contact"][key], f"{fixture.name}: {key}"
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_positions_match_expected_exactly(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    assert "positions" in expected, f"{fixture.name}: no hand-written positions"
+    positions = _fields_report(fixture)["positions"]
+    assert len(positions) == len(expected["positions"]), fixture.name
+    for got, want in zip(positions, expected["positions"], strict=True):
+        for key in ("title", "company", "start", "end", "current", "duration_months"):
+            assert got[key] == want[key], f"{fixture.name}: {want['title']} {key}"
+        assert [b["text"] for b in got["bullets"]] == want["bullets"], fixture.name
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_education_matches_expected(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    assert "education" in expected, f"{fixture.name}: no hand-written education"
+    assert _fields_report(fixture)["education"] == expected["education"], fixture.name
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_experience_totals_match_expected(fixture: Path) -> None:
+    expected = load_expected(expected_path(fixture))
+    assert "total_experience_months" in expected, f"{fixture.name}: no hand-written totals"
+    actual = _fields_report(fixture)
+    assert actual["total_experience_months"] == expected["total_experience_months"]
+    assert actual["open_ended_since"] == expected["open_ended_since"]
+
+
+@pytest.mark.parametrize("fixture", _ok_resume_files(), ids=lambda p: p.name)
+def test_fields_do_not_raise_on_any_ok_fixture(fixture: Path) -> None:
+    _, lay = _read_and_layout(fixture)
+    assert lay is not None
+    extract_fields(lay.lines, split_sections(lay.lines))
 
 
 @pytest.mark.skip(reason="story 6")

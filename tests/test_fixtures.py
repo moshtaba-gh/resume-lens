@@ -30,7 +30,8 @@ from .conftest import (
     resume_pdf_fixture_files,
 )
 
-EXPECTED_KEYS = {"status", "warnings", "sections"}
+REQUIRED_KEYS = {"status", "warnings", "sections"}
+OPTIONAL_KEYS = {"contact", "positions", "education", "total_experience_months", "open_ended_since"}
 EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+")
 
 
@@ -55,7 +56,7 @@ def test_resume_expected_json_exists_with_exact_keys(fixture: Path) -> None:
     expected = expected_path(fixture)
     assert expected.is_file(), f"missing {expected.name}"
     data = _load(expected)
-    assert set(data) == EXPECTED_KEYS
+    assert REQUIRED_KEYS <= set(data) <= REQUIRED_KEYS | OPTIONAL_KEYS
 
 
 @pytest.mark.parametrize("fixture", resume_fixture_files(), ids=lambda p: p.name)

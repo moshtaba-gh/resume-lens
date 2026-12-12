@@ -126,3 +126,82 @@ def test_sections_tables() -> None:
             assert not any(symbol in phrase for symbol in ("&", "/", "+", ",")), phrase
             assert phrase not in seen, f"duplicate phrase: {phrase}"
             seen.add(phrase)
+
+
+def _fields_regex(pattern: str) -> str:
+    """The placeholders the code fills before compiling (see fields/dates.py)."""
+    months = "|".join(sorted(_section("fields", "dates")["months"], key=len, reverse=True))
+    return pattern.replace("{year}", _section("fields", "dates")["year"]).replace(
+        "{months}", months
+    )
+
+
+def test_fields_tables() -> None:
+    contact = _section("fields", "contact")
+    dates = _section("fields", "dates")
+    positions = _section("fields", "positions")
+    education = _section("fields", "education")
+
+    for table, key in (
+        (contact, "name_word_pattern"),
+        (contact, "email_pattern"),
+        (contact, "link_pattern"),
+        (contact, "phone_pattern"),
+        (contact, "phone_reject_pattern"),
+        (contact, "location_pattern"),
+        (contact, "location_comma_pattern"),
+        (dates, "year"),
+        (education, "field_paren_pattern"),
+    ):
+        re.compile(_fields_regex(str(table[key])))
+    for pattern in dates["token_patterns"]:
+        re.compile(_fields_regex(pattern))
+    assert _str_list(dates["token_patterns"]) and dates["token_patterns"]
+
+    months = dates["months"]
+    assert all(key == key.casefold() for key in months)
+    assert all(isinstance(value, int) and 1 <= value <= 12 for value in months.values())
+
+    for table, key in (
+        (dates, "present_words"),
+        (dates, "range_separators"),
+        (positions, "head_separators"),
+        (education, "part_separators"),
+        (education, "field_separators"),
+        (contact, "separators"),
+        (contact, "name_skip_lines"),
+        (contact, "location_labels"),
+        (contact, "location_reject_words"),
+        (positions, "skill_line_labels"),
+        (positions, "title_words"),
+        (positions, "company_words"),
+        (education, "degree_words"),
+        (education, "institution_words"),
+    ):
+        assert _str_list(table[key]) and table[key], key
+
+    for table, key in (
+        (positions, "title_words"),
+        (positions, "company_words"),
+        (education, "degree_words"),
+        (education, "institution_words"),
+        (contact, "location_reject_words"),
+        (positions, "skill_line_labels"),
+    ):
+        words = table[key]
+        assert all(word == word.casefold() for word in words), key
+        assert len(words) == len(set(words)), key
+    assert not set(positions["title_words"]) & set(positions["company_words"])
+
+    assert positions["default_order"] in ("title-company", "company-title")
+    for table, key in (
+        (contact, "scan_lines"),
+        (contact, "name_min_words"),
+        (contact, "name_max_words"),
+        (contact, "phone_min_digits"),
+        (contact, "phone_max_digits"),
+        (positions, "header_max_words"),
+        (positions, "date_line_max_words"),
+    ):
+        assert isinstance(table[key], int) and table[key] >= 1, key
+    assert contact["name_min_words"] <= contact["name_max_words"]
