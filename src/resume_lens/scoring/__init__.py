@@ -1,8 +1,4 @@
-"""Bullet scores (story 7) and Findability (story 8, AD-9, AD-20).
-
-Story 7 fills the bullet part only. `focus_keys`, `layout`, `sections` and `skills` are unused
-until story 8 and the signature must not change (AD-13).
-"""
+"""Bullet scores (story 7) and Findability (story 8, AD-9, AD-20)."""
 
 from __future__ import annotations
 
@@ -14,6 +10,7 @@ from resume_lens.model import (
     Skill,
 )
 from resume_lens.scoring.bullets import score_bullets
+from resume_lens.scoring.findability import score_findability
 
 
 def score(
@@ -27,5 +24,5 @@ def score(
     return ScoringResult(
         bullets=bullets,
         bullet_score=bullet_score,
-        findability=None,  # TEMPORARY (story 8): findability is computed here by story 8; keep the bullet part unchanged  # noqa: E501
+        findability=score_findability(layout, sections, fields.contact, skills, focus_keys),
     )

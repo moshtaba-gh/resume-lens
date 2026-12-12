@@ -16,6 +16,7 @@ from resume_lens.model import (
     Bullet,
     BulletResult,
     FieldsResult,
+    FindabilityResult,
     JobResult,
     LayoutResult,
     Position,
@@ -28,6 +29,7 @@ from resume_lens.report.models import (
     ReportBullet,
     ReportContact,
     ReportEducation,
+    ReportFindability,
     ReportKeyword,
     ReportPosition,
     ReportSection,
@@ -49,8 +51,7 @@ def build_resume_report(
     method_note = rules.method_note()
     if status != STATUS_OK or layout is None:
         return ResumeReport(rules_version=rules_version, status=status, method_note=method_note)
-    # Bullets and `bullet_score` are mapped (story 7); `findability` stays at its default until
-    # story 8.
+    # Bullets, `bullet_score` (story 7) and `findability` (story 8) are mapped from `scoring`.
     results = {r.bullet_id: r for r in scoring.bullets} if scoring is not None else {}
     bullet_score = (
         _round1(scoring.bullet_score)
@@ -97,13 +98,32 @@ def build_resume_report(
             for s in sections
         ],
         bullet_score=bullet_score,
+        findability=_findability(scoring.findability if scoring is not None else None),
         **fields_part,
     )
 
 
+def _tenths(value: Fraction) -> int:
+    """HALF_UP to tenths as an integer (AD-9): exact, no float noise."""
+    return math.floor(value * 10 + Fraction(1, 2))
+
+
 def _round1(value: Fraction) -> float:
     """HALF_UP to one decimal place (AD-9): floats appear only here."""
-    return math.floor(value * 10 + Fraction(1, 2)) / 10
+    return _tenths(value) / 10
+
+
+def _findability(result: FindabilityResult | None) -> ReportFindability | None:
+    """Each part is rounded HALF_UP; `total` is the sum of the rounded parts (AD-9)."""
+    if result is None:
+        return None
+    tenths = {name: _tenths(value) for name, value in result.parts}
+    return ReportFindability(
+        total=sum(tenths.values()) / 10,
+        parts={name: t / 10 for name, t in tenths.items()},
+        focus_skills_provided=result.focus_skills_provided,
+        rescaled=result.rescaled,
+    )
 
 
 def _contact(fields: FieldsResult) -> ReportContact | None:

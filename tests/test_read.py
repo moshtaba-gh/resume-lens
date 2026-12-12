@@ -25,10 +25,32 @@ from resume_lens.model import (
     STATUS_OK,
     STATUS_TOO_LARGE,
     STATUS_UNREADABLE,
+    BBox,
     Document,
     Region,
+    Word,
 )
 from resume_lens.read import read
+from resume_lens.read.pdf import _text_box_regions
+
+
+class _Page:
+    """Just the page attributes `_text_box_regions` reads."""
+
+    width = 612.0
+    height = 792.0
+
+    def __init__(self, rects: list[dict[str, Any]]) -> None:
+        self.rects = rects
+
+
+def _word(index: int, x0: float, top: float, x1: float, bottom: float) -> Word:
+    return Word(index, f"w{index}", 1, BBox(x0, top, x1, bottom), None, None, False)
+
+
+def _rect(x0: float, top: float, x1: float, bottom: float) -> dict[str, Any]:
+    return {"x0": x0, "top": top, "x1": x1, "bottom": bottom}
+
 
 ENGLISH_SUMMARY = (
     "I have worked as a nurse on a busy ward for six years, caring for patients and training "
@@ -617,3 +639,15 @@ def test_contact_in_the_header_reaches_the_fields() -> None:
     assert result.contact is not None
     assert result.contact.name == "Jane Doe"
     assert result.contact.email == "jane@x.org"
+
+
+def test_a_small_rectangle_around_two_words_is_not_a_text_box() -> None:
+    page = _Page([_rect(100.0, 100.0, 160.0, 118.0)])
+    words = [_word(0, 105.0, 105.0, 130.0, 115.0), _word(1, 135.0, 105.0, 155.0, 115.0)]
+    assert _text_box_regions(page, 1, words, []) == []
+
+
+def test_a_rectangle_around_four_words_is_a_text_box() -> None:
+    page = _Page([_rect(100.0, 100.0, 200.0, 118.0)])
+    words = [_word(i, 105.0 + 24 * i, 105.0, 125.0 + 24 * i, 115.0) for i in range(4)]
+    assert _text_box_regions(page, 1, words, []) == [Region("text_box", 1, (0, 1, 2, 3))]

@@ -22,6 +22,7 @@ max_area_share = 0.5            # rect area / page area; larger is a page frame
 min_width = 20.0
 min_height = 8.0
 tolerance = 1.5                 # points a word may poke out of the rectangle
+min_words = 4                   # a rectangle enclosing fewer words is a badge or pill, not a text box
 
 [language]
 min_tokens = 20                 # fewer tokens: cannot judge, treated as English
@@ -181,3 +182,11 @@ action_verbs = [
   "teach", "taught", "test", "tested", "track", "tracked", "train", "trained", "translate", "translated",
   "treat", "treated", "update", "updated", "verify", "verified", "win", "won", "write", "wrote",
 ]
+
+[scoring.findability]
+points = { headings = 30, reading_order = 35, contact = 15, focus_skills = 20 }   # uncalibrated; sum 100
+parts = ["headings", "reading_order", "contact", "focus_skills"]   # output order; focus_skills is dropped when not provided
+heading_kinds = ["summary", "experience", "education", "skills"]   # each earns points.headings / 4 = 7.5
+reading_order_penalties = { merged_columns = 25, text_box = 30, table = 35 }   # by warning code, once per code
+contact_points = { email = 6, phone = 3, link = 3, name = 3 }      # sum 15
+rescale_to = 100                      # without focus skills the remaining parts are scaled to this total

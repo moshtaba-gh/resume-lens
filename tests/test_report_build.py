@@ -16,6 +16,7 @@ from resume_lens.model import (
     Contact,
     Education,
     FieldsResult,
+    FindabilityResult,
     LayoutResult,
     Line,
     Position,
@@ -24,6 +25,7 @@ from resume_lens.model import (
     Skill,
 )
 from resume_lens.report import build_resume_report
+from resume_lens.report.models import ResumeReport
 from resume_lens.report.schema import resume_report_schema
 from tests.test_schema import _validator
 
@@ -253,3 +255,97 @@ def test_non_ok_status_ignores_scoring(status: str) -> None:
     )
     assert report.bullet_score is None
     assert report.positions == []
+
+
+def _findability_scoring(
+    parts: tuple[tuple[str, Fraction], ...],
+    total: Fraction,
+    *,
+    focus_skills_provided: bool = False,
+    rescaled: bool = True,
+) -> ScoringResult:
+    return ScoringResult(
+        findability=FindabilityResult(
+            parts=parts,
+            total=total,
+            focus_skills_provided=focus_skills_provided,
+            rescaled=rescaled,
+        )
+    )
+
+
+def _build_with(scoring: ScoringResult | None, status: str = STATUS_OK) -> ResumeReport:
+    return build_resume_report(
+        status, layout=_layout(), sections=_sections(), fields=_fields(), scoring=scoring
+    )
+
+
+def test_findability_is_mapped_and_rounded() -> None:
+    scoring = _findability_scoring(
+        (
+            ("headings", Fraction(75, 2)),
+            ("reading_order", Fraction(175, 4)),
+            ("contact", Fraction(75, 4)),
+        ),
+        Fraction(100),
+    )
+    report = _build_with(scoring)
+    assert report.findability is not None
+    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.8}
+    assert list(report.findability.parts) == ["headings", "reading_order", "contact"]
+    assert report.findability.total == 100.1
+    assert report.findability.focus_skills_provided is False
+    assert report.findability.rescaled is True
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(resume_report_schema()).validate(instance)
+
+
+def test_findability_with_focus_skills_part_sums_rounded_parts() -> None:
+    scoring = _findability_scoring(
+        (
+            ("headings", Fraction(30)),
+            ("reading_order", Fraction(35)),
+            ("contact", Fraction(15)),
+            ("focus_skills", Fraction(40, 3)),
+        ),
+        Fraction(40, 3) + 80,
+        focus_skills_provided=True,
+        rescaled=False,
+    )
+    report = _build_with(scoring)
+    assert report.findability is not None
+    assert report.findability.parts["focus_skills"] == 13.3
+    assert list(report.findability.parts) == [
+        "headings",
+        "reading_order",
+        "contact",
+        "focus_skills",
+    ]
+    assert report.findability.total == 93.3
+    assert report.findability.focus_skills_provided is True
+    assert report.findability.rescaled is False
+    instance: dict[str, Any] = json.loads(report.to_json())
+    _validator(resume_report_schema()).validate(instance)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(Fraction(5, 4), 1.3), (Fraction(1, 20), 0.1), (Fraction(1, 25), 0.0)],
+)
+def test_findability_part_rounds_half_up_to_one_decimal(value: Fraction, expected: float) -> None:
+    report = _build_with(_findability_scoring((("contact", value),), value))
+    assert report.findability is not None
+    assert report.findability.parts == {"contact": expected}
+    assert report.findability.total == expected
+
+
+def test_no_scoring_or_no_findability_gives_no_findability() -> None:
+    assert _build_with(None).findability is None
+    assert _build_with(ScoringResult()).findability is None
+
+
+@pytest.mark.parametrize("status", [STATUS_NOT_ENGLISH, "unreadable", "too_large"])
+def test_non_ok_status_ignores_findability(status: str) -> None:
+    scoring = _findability_scoring((("headings", Fraction(30)),), Fraction(30))
+    report = _build_with(scoring, status=status)
+    assert report.findability is None

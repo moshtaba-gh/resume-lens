@@ -4,8 +4,9 @@ Determinism and timing run now. Story 3 enabled the section boundaries and secti
 Story 4 enabled the positions test and added exact contact, positions, education and totals
 checks for the 17 single-column resumes. Story 6 enabled the declared skill recall test (one
 strict xfail for nursing_table.pdf) and added the exact declared skill list check. Story 7 added
-exact bullet score checks; `analyze_resume` now returns `ok` with scores (findability is still
-null until story 8). Only the job test keeps its skip (story 9).
+exact bullet score checks. Story 8 adds exact findability checks against hand-written values
+(FINDABILITY_SINGLE and FINDABILITY_MULTI, not in the expected JSON); `analyze_resume` returns
+`findability` on `ok` reports. Only the job test keeps its skip (story 9).
 """
 
 from __future__ import annotations
@@ -237,6 +238,81 @@ def _report(path: Path) -> dict[str, Any]:
     return loaded
 
 
+# Hand-written Findability values (story 8), derived from scoring-rules and the fixtures'
+# sections, warnings and contact; keyed by file name. Each tuple is (headings, reading_order,
+# contact, total) for the single-column files and (headings, reading_order) for the rest.
+FINDABILITY_SINGLE: dict[str, tuple[float, float, float, float]] = {
+    "accounting_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "accounting_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "construction_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "construction_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "detect_flush_right_dates.pdf": (37.5, 43.8, 18.8, 100.1),
+    "nursing_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "nursing_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "sales_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "sales_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "software_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "software_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "teaching_single.docx": (37.5, 43.8, 18.8, 100.1),
+    "teaching_single.pdf": (37.5, 43.8, 18.8, 100.1),
+    "nursing_table.docx": (37.5, 0.0, 18.8, 56.3),
+    "nursing_table.pdf": (37.5, 0.0, 18.8, 56.3),
+    "nursing_textbox.docx": (37.5, 6.3, 18.8, 62.6),
+    "nursing_textbox.pdf": (37.5, 6.3, 18.8, 62.6),
+}
+
+FINDABILITY_MULTI: dict[str, tuple[float, float]] = {
+    "nursing_two_col.docx": (37.5, 43.8),
+    "nursing_two_col.pdf": (37.5, 43.8),
+    "detect_narrow_sidebar.pdf": (37.5, 43.8),
+    "detect_sparse_sidebar.pdf": (37.5, 43.8),
+    "nursing_two_col_mixed.pdf": (37.5, 12.5),
+}
+
+
+def _fixture(name: str) -> Path:
+    matches = [p for p in resume_fixture_files() if p.name == name]
+    assert len(matches) == 1, name
+    return matches[0]
+
+
+@pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
+def test_findability_matches_hand_values_single_column(fixture: Path) -> None:
+    assert fixture.name in FINDABILITY_SINGLE, f"{fixture.name}: no hand-written findability"
+    headings, reading_order, contact, total = FINDABILITY_SINGLE[fixture.name]
+    findability = _report(fixture)["findability"]
+    assert findability["parts"] == {
+        "headings": headings,
+        "reading_order": reading_order,
+        "contact": contact,
+    }, fixture.name
+    assert findability["total"] == total, fixture.name
+    assert findability["focus_skills_provided"] is False, fixture.name
+    assert findability["rescaled"] is True, fixture.name
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    [p for p in resume_fixture_files() if p.name in FINDABILITY_MULTI],
+    ids=lambda p: p.name,
+)
+def test_findability_two_column_parts(fixture: Path) -> None:
+    headings, reading_order = FINDABILITY_MULTI[fixture.name]
+    parts = _report(fixture)["findability"]["parts"]
+    assert parts["headings"] == headings, fixture.name
+    assert parts["reading_order"] == reading_order, fixture.name
+
+
+def test_findability_is_deterministic_for_pdf_and_docx() -> None:
+    for name in ("nursing_single.pdf", "nursing_single.docx"):
+        fixture = _fixture(name)
+        assert _report(fixture)["findability"] == _report(fixture)["findability"], name
+
+
+def test_image_only_resume_has_no_findability() -> None:
+    assert _report(_fixture("image_only.pdf"))["findability"] is None
+
+
 @pytest.mark.parametrize("fixture", _single_column_files(), ids=lambda p: p.name)
 def test_bullet_scores_match_expected_exactly(fixture: Path) -> None:
     """Story 7 added `bullets_scored` and `bullet_score` to each single-column resume."""
@@ -250,7 +326,6 @@ def test_bullet_scores_match_expected_exactly(fixture: Path) -> None:
     for position in report["positions"]:
         for bullet in position["bullets"]:
             assert bullet["advice"] == [], fixture.name
-    assert report["findability"] is None  # TEMPORARY, story 8 removes this line
 
 
 @pytest.mark.parametrize("fixture", _ok_resume_files(), ids=lambda p: p.name)

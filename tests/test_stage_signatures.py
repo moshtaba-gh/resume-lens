@@ -12,6 +12,7 @@ from resume_lens.read import docx as read_docx_module
 from resume_lens.read import language as language_module
 from resume_lens.read import pdf as read_pdf_module
 from resume_lens.scoring import bullets as scoring_bullets_module
+from resume_lens.scoring import findability as scoring_findability_module
 
 
 def _stub_calls() -> list[tuple[str, Callable[[], object]]]:
@@ -42,6 +43,7 @@ def _public_callables() -> list[tuple[str, object]]:
         skills,
         scoring,
         scoring_bullets_module,
+        scoring_findability_module,
         job,
     ):
         for name, obj in vars(module).items():

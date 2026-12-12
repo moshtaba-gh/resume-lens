@@ -160,8 +160,8 @@ def _text_box_regions(
             and w.bbox.top >= top - tol
             and w.bbox.bottom <= bottom + tol
         ]
-        if not enclosed:
-            continue
+        if len(enclosed) < cfg["min_words"]:
+            continue  # a badge or pill around one to three words is not a text box
         rows = _group_rows(enclosed)
         narrow_line = any(
             max(w.bbox.x1 for w in row) - min(w.bbox.x0 for w in row)

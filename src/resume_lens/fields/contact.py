@@ -137,16 +137,30 @@ def _header(sections: tuple[Section, ...]) -> Section | None:
 def extract_contact(
     lines: tuple[Line, ...], sections: tuple[Section, ...], cfg: dict[str, Any]
 ) -> Contact:
-    """Name, email, phone, links and location from the first header section (AD-16)."""
+    """Name and location from the first header section (AD-16).
+
+    Email, phone and links are read from the header first. When the header has no email or no
+    phone (a boxed contact block after a heading, for example), the first `scan_lines` lines of
+    the whole document fill in the missing email, phone and links. The name is never taken
+    from outside the header.
+    """
+    scan_count = int(cfg["scan_lines"])
     header = _header(sections)
     if header is None:
         return Contact(name=None, email=None, phone=None, location=None, links=())
-    scope = section_lines(lines, header)[: int(cfg["scan_lines"])]
-    scans = [_scan(line, cfg) for line in scope]
+    scans = [_scan(line, cfg) for line in section_lines(lines, header)[:scan_count]]
 
     emails = [email for scan in scans for email in scan.emails]
     phones = [phone for scan in scans for phone in scan.phones]
     links = list(dict.fromkeys(link for scan in scans for link in scan.links))
+    if not emails or not phones:
+        body = [_scan(line, cfg) for line in lines[:scan_count]]
+        if not emails:
+            emails = [email for scan in body for email in scan.emails]
+        if not phones:
+            phones = [phone for scan in body for phone in scan.phones]
+        if not links:
+            links = list(dict.fromkeys(link for scan in body for link in scan.links))
     name_scan = _name(scans, cfg)
     name_line = name_scan.line.index if name_scan is not None else None
     return Contact(

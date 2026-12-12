@@ -292,6 +292,57 @@ def test_no_header_section_gives_an_empty_contact() -> None:
     assert extract_fields(lines, sections).contact == Contact(None, None, None, None, ())
 
 
+def test_contact_block_after_a_summary_heading_is_found() -> None:
+    lines = _lines(
+        "Jane Doe",
+        "Summary",
+        "Short intro about the candidate.",
+        "jane@x.org | 555-0134 | https://janedoe.dev",
+    )
+    sections = (
+        _section("header", None, 0, 1),
+        _section("summary", 1, 1, 4),
+    )
+    contact = extract_fields(lines, sections).contact
+    assert contact == Contact(
+        name="Jane Doe",
+        email="jane@x.org",
+        phone="555-0134",
+        location=None,
+        links=("https://janedoe.dev",),
+    )
+
+
+def test_name_is_taken_only_from_the_header_when_contact_is_found_after_a_heading() -> None:
+    lines = _lines("Note", "Priya Shah", "priya@x.org | 555-0199")
+    sections = (
+        _section("header", None, 0, 1),
+        _section("summary", 1, 1, 3),
+    )
+    contact = extract_fields(lines, sections).contact
+    assert contact is not None
+    assert contact.name is None
+    assert contact.email == "priya@x.org"
+    assert contact.phone == "555-0199"
+
+
+def test_header_contact_is_kept_and_the_body_does_not_override_it() -> None:
+    lines = _lines(
+        "Jane Doe",
+        "jane@x.org | 555-0134",
+        "Summary",
+        "other@x.org | 555-0000",
+    )
+    sections = (
+        _section("header", None, 0, 2),
+        _section("summary", 2, 2, 4),
+    )
+    contact = extract_fields(lines, sections).contact
+    assert contact is not None
+    assert contact.email == "jane@x.org"
+    assert contact.phone == "555-0134"
+
+
 # --- positions -----------------------------------------------------------------------------
 
 

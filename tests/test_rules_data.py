@@ -283,3 +283,45 @@ def test_scoring_bullet_table() -> None:
     for phrase in bullet["weak_phrases"]:
         assert phrase.split()[0] not in action_verbs, phrase
     assert set(_FIXTURE_FIRST_WORDS) <= action_verbs
+
+
+def test_scoring_findability_table() -> None:
+    findability = _section("scoring", "findability")
+    points = findability["points"]
+    assert set(points) == {"headings", "reading_order", "contact", "focus_skills"}
+    for key, value in points.items():
+        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, key
+    assert sum(points.values()) == 100
+
+    parts = findability["parts"]
+    assert _str_list(parts) and len(parts) == len(set(parts))
+    assert set(parts) == set(points)
+
+    heading_kinds = findability["heading_kinds"]
+    assert _str_list(heading_kinds) and heading_kinds
+    assert len(heading_kinds) == len(set(heading_kinds))
+    valid_kinds = {
+        "summary",
+        "experience",
+        "education",
+        "skills",
+        "projects",
+        "certifications",
+        "other",
+    }
+    assert set(heading_kinds) <= valid_kinds
+    assert "header" not in heading_kinds
+    assert points["headings"] / len(heading_kinds) > 0
+
+    penalties = findability["reading_order_penalties"]
+    assert penalties and all(isinstance(code, str) and code for code in penalties)
+    for code, value in penalties.items():
+        assert isinstance(value, int) and not isinstance(value, bool), code
+        assert 0 <= value <= points["reading_order"], code
+
+    contact_points = findability["contact_points"]
+    assert set(contact_points) == {"email", "phone", "link", "name"}
+    assert all(isinstance(v, int) and not isinstance(v, bool) for v in contact_points.values())
+    assert sum(contact_points.values()) == points["contact"]
+
+    assert findability["rescale_to"] == 100

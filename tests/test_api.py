@@ -85,15 +85,48 @@ def test_pdf_with_magic_over_max_bytes_is_too_large() -> None:
     assert analyze_resume(b"%PDF-" + b"0" * (max_bytes + 1)).status == "too_large"
 
 
-def test_ok_resume_carries_bullet_scores_and_no_findability_yet() -> None:
-    # Story 7 fills the bullet scores. Story 8 adds findability and updates this test.
+def test_ok_resume_carries_bullet_scores_and_findability() -> None:
     report = analyze_resume(FIXTURES / "nursing_single.pdf")
     assert report.status == "ok"
     assert report.bullet_score == 61.3
-    assert report.findability is None
     assert [b.score for b in report.positions[0].bullets] == [85.0, 55.0, 55.0]
     assert analyze_resume(FIXTURES / "software_single.docx").bullet_score == 67.9
     assert analyze_resume(FIXTURES / "image_only.pdf").bullet_score is None
+
+    assert report.findability is not None
+    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.8}
+    assert report.findability.total == 100.1
+    assert report.findability.focus_skills_provided is False
+    assert report.findability.rescaled is True
+    table = analyze_resume(FIXTURES / "nursing_table.pdf")
+    assert table.findability is not None
+    assert table.findability.total == 56.3
+    assert analyze_resume(FIXTURES / "image_only.pdf").findability is None
+
+
+def test_focus_skills_go_through_the_lexicon() -> None:
+    fixture = FIXTURES / "nursing_single.pdf"
+    cases: list[tuple[list[str], float, float]] = [
+        (["Triage", "Telemetry", "Kubernetes", "triage"], 13.3, 93.3),
+        (["IV therapy", "Charting"], 20.0, 100.0),
+        (["Kubernetes"], 0.0, 80.0),
+    ]
+    for focus, focus_part, total in cases:
+        report = analyze_resume(fixture, focus_skills=focus)
+        assert report.findability is not None, focus
+        assert report.findability.parts == {
+            "headings": 30.0,
+            "reading_order": 35.0,
+            "contact": 15.0,
+            "focus_skills": focus_part,
+        }, focus
+        assert report.findability.total == total, focus
+        assert report.findability.focus_skills_provided is True
+        assert report.findability.rescaled is False
+
+    empty = analyze_resume(fixture, focus_skills=[])
+    none = analyze_resume(fixture, focus_skills=None)
+    assert empty.to_json() == none.to_json()
 
 
 def test_job_text_too_short_to_judge_is_unreadable_until_lexicon() -> None:
