@@ -2,8 +2,10 @@ resume-lens data notice
 
 The compiled dictionary (dictionary.json.gz) and canonical_names.lock in this package are built by tools/build_dictionary.py from:
 
-- Package supplement: curated in the resume-lens repository, MIT licence (same as the code).
+- ESCO v1.2.1 (English), downloaded 2026-12-13. (c) European Union, https://esco.ec.europa.eu. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. The transversal skills collection was excluded.
+- O*NET 31.0 Database, downloaded 2026-12-13, by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), https://www.onetcenter.org. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. "O*NET" is a trademark of USDOL/ETA.
+- Package supplement: curated in the resume-lens repository, MIT licence.
 
-This build does not include data from ESCO or O*NET. When a release bundles them, this file is replaced by one that names each source, version, licence and link, and says the data was modified.
+The ESCO and O*NET data was modified: it was compiled, filtered and merged into one dictionary. The European Commission and USDOL/ETA have not approved, endorsed or tested these modifications, and this product does not imply their endorsement.
 
-The resume-lens code is MIT licensed.
+The resume-lens code is MIT licensed; the ESCO and O*NET data in it is CC BY 4.0.

@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from resume_lens import rules
-from resume_lens.lexicon import key
+from resume_lens.lexicon import key, written_key
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ESCO = ROOT / "data-raw" / "esco"
@@ -41,12 +41,14 @@ ESCO_SKILLS = "skills_en.csv"
 ESCO_TRANSVERSAL = "transversalSkillsCollection_en.csv"
 ESCO_SKILL_COLUMNS = ("conceptUri", "preferredLabel", "altLabels", "inScheme")
 ESCO_TRANSVERSAL_COLUMNS = ("conceptUri",)
-ONET_TECHNOLOGY = "Technology Skills.txt"
-ONET_TECHNOLOGY_COLUMNS = ("Example",)
-ONET_OCCUPATIONS = "Occupation Data.txt"
+# O*NET 31.0 ships CSV only; 30.3 renamed Technology Skills to Software Skills and
+# Alternate Titles to Job Titles.
+ONET_TECHNOLOGY = "software_skills.csv"
+ONET_TECHNOLOGY_COLUMNS = ("Workplace Example",)
+ONET_OCCUPATIONS = "occupation_data.csv"
 ONET_OCCUPATION_COLUMNS = ("O*NET-SOC Code", "Title")
-ONET_ALTERNATE_TITLES = "Alternate Titles.txt"
-ONET_ALTERNATE_COLUMNS = ("O*NET-SOC Code", "Alternate Title")
+ONET_ALTERNATE_TITLES = "job_titles.csv"
+ONET_ALTERNATE_COLUMNS = ("O*NET-SOC Code", "Job Title")
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9+#._-]*$")
 RANK = {"supplement": 0, "onet": 1, "esco": 2}
@@ -115,11 +117,19 @@ def read_esco(directory: Path) -> list[Raw]:
         for row in _open_rows(directory / ESCO_TRANSVERSAL, ESCO_TRANSVERSAL_COLUMNS)
     }
     raws: list[Raw] = []
+    read: dict[str, tuple[str, str, str]] = {}
     for row in _open_rows(directory / ESCO_SKILLS, ESCO_SKILL_COLUMNS):
         uri = row["conceptUri"].strip()
         name = row["preferredLabel"].strip()
         if not uri or not name:
             continue
+        # ESCO v1.2.1 lists some concepts twice, differing only in modifiedDate: keep one.
+        content = (name, row["altLabels"], row["inScheme"])
+        if uri in read:
+            if read[uri] != content:
+                raise ValueError(f"{ESCO_SKILLS}: conflicting rows for {uri}")
+            continue
+        read[uri] = content
         if uri in transversal or "transversal" in row["inScheme"].casefold():
             continue
         if _is_dropped_short(name):
@@ -137,8 +147,8 @@ def read_onet(directory: Path) -> list[Raw]:
     raws: list[Raw] = []
 
     examples: dict[str, set[str]] = {}
-    for row in _open_rows(directory / ONET_TECHNOLOGY, ONET_TECHNOLOGY_COLUMNS, delimiter="\t"):
-        example = row["Example"].strip()
+    for row in _open_rows(directory / ONET_TECHNOLOGY, ONET_TECHNOLOGY_COLUMNS):
+        example = row["Workplace Example"].strip()
         group = key(example)
         if group:
             examples.setdefault(group, set()).add(example)
@@ -153,12 +163,12 @@ def read_onet(directory: Path) -> list[Raw]:
     alternates: dict[str, set[str]] = {}
     alternate_path = directory / ONET_ALTERNATE_TITLES
     if alternate_path.exists():
-        for row in _open_rows(alternate_path, ONET_ALTERNATE_COLUMNS, delimiter="\t"):
+        for row in _open_rows(alternate_path, ONET_ALTERNATE_COLUMNS):
             code = row["O*NET-SOC Code"].strip()
-            title = row["Alternate Title"].strip()
+            title = row["Job Title"].strip()
             if code and title:
                 alternates.setdefault(code, set()).add(title)
-    for row in _open_rows(directory / ONET_OCCUPATIONS, ONET_OCCUPATION_COLUMNS, delimiter="\t"):
+    for row in _open_rows(directory / ONET_OCCUPATIONS, ONET_OCCUPATION_COLUMNS):
         code = row["O*NET-SOC Code"].strip()
         title = row["Title"].strip()
         if not code or not title or _is_dropped_short(title):
@@ -198,7 +208,7 @@ def merge(raws: Sequence[Raw], lock: dict[str, str]) -> tuple[list[dict[str, Any
         if len(locked_names) > 1:
             raise ValueError(f"lock conflict for {ids}: {sorted(locked_names)}")
         name = lock[locked[0]] if locked else primary.name
-        canonical_key = key(name)
+        canonical_written = written_key(name)
 
         labels: list[str] = []
         for member in members:
@@ -208,7 +218,9 @@ def merge(raws: Sequence[Raw], lock: dict[str, str]) -> tuple[list[dict[str, Any
         for label in labels:
             if label == name:
                 continue
-            if len(label) > _short_max_len() and key(label) == canonical_key:
+            # Drop spelling variants of the name only; a vendor variant ("PowerPoint" beside
+            # "Microsoft PowerPoint") stays, because free text must match a label as written.
+            if len(label) > _short_max_len() and written_key(label) == canonical_written:
                 continue
             aliases.add(label)
 

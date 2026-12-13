@@ -58,7 +58,16 @@ def test_lexicon_is_cached_and_well_formed() -> None:
 def test_real_terms_match() -> None:
     lexicon = load_lexicon()
     assert len(lexicon.match("Python, Go and R")) == 3
-    assert lexicon.match("go to market, R&D") == ()
+    assert lexicon.match("go to market") == ()
+    # "R&D" is a real ESCO label, but never the language R.
+    assert all(m.entry_id != "supp:r" for m in lexicon.match("R&D"))
+    # Free text needs a label as written: "teams" is not Microsoft Teams.
+    assert lexicon.match("worked with teams on reports") == ()
+    assert [m.surface for m in lexicon.match("Microsoft Teams and PowerPoint")] == [
+        "Microsoft Teams",
+        "PowerPoint",
+    ]
+    assert [m.surface for m in lexicon.match("Teams", full_names=False)] == ["Teams"]
     kafka_and_k8s = {m.entry_id for m in lexicon.match("Apache Kafka and k8s")}
     assert kafka_and_k8s == {"supp:kafka", "supp:kubernetes"}
     assert len(lexicon.match("A/B testing in Excel")) == 2

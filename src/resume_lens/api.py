@@ -13,14 +13,14 @@ from collections.abc import Sequence
 from resume_lens.fields import extract_fields
 from resume_lens.job import extract_keywords
 from resume_lens.layout import layout as build_layout
-from resume_lens.lexicon import key, load_lexicon
+from resume_lens.lexicon import load_lexicon
 from resume_lens.model import STATUS_NOT_ENGLISH, STATUS_OK, STATUS_UNREADABLE
 from resume_lens.read import read as read_source
 from resume_lens.read.language import is_english
 from resume_lens.report import JobReport, ResumeReport, build_job_report, build_resume_report
 from resume_lens.scoring import score
 from resume_lens.sections import split_sections
-from resume_lens.skills import extract_skills
+from resume_lens.skills import extract_skills, resolve_key
 
 _log = logging.getLogger("resume_lens")
 
@@ -28,7 +28,9 @@ _log = logging.getLogger("resume_lens")
 def _focus_keys(focus_skills: Sequence[str] | None) -> tuple[str, ...]:
     if not focus_skills:
         return ()
-    return tuple(dict.fromkeys(key(skill) for skill in focus_skills))
+    lexicon = load_lexicon()
+    keys = (resolve_key(skill, lexicon) for skill in focus_skills)
+    return tuple(dict.fromkeys(item for item in keys if item))
 
 
 def analyze_resume(

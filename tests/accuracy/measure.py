@@ -187,7 +187,7 @@ def render_markdown(measures: dict[str, Any]) -> str:
         "measured on real resumes.",
         "- The job texts are labelled only with terms the shipped dictionary can match (see story "
         "1-9); precision and recall of job keywords therefore prove the matcher, not coverage of "
-        "real postings. Re-label after the ESCO and O*NET data is added.",
+        "real postings. Re-label whenever the dictionary changes.",
         "- Weights, penalties, the merged-column threshold, size caps, the language threshold and "
         "the job-title bonus are uncalibrated.",
         "- Time is checked on each run; the seconds are not recorded here so that this file is "

@@ -124,7 +124,7 @@ The same input with the same rules gives byte-identical output. `rules_version` 
 
 ## Data and licences
 
-The code is MIT licensed. The compiled dictionary is built from the sources named in the `NOTICE` file shipped in the package (`resume_lens/data/NOTICE`), which also gives each source's version, licence and link. The current build uses only the package's own supplement and does not include ESCO or O*NET data, as that file says.
+The code is MIT licensed. The compiled dictionary is built from the sources named in the `NOTICE` file shipped in the package (`resume_lens/data/NOTICE`), which also gives each source's version, licence and link. The current build uses ESCO v1.2.1 (English, without the transversal skills collection) and the O*NET 31.0 Database, both CC BY 4.0, plus the package's own curated supplement (MIT). The data was modified (compiled, filtered and merged); the European Commission and USDOL/ETA do not endorse this package. "O*NET" is a trademark of USDOL/ETA.
 
 ## Development
 

@@ -125,7 +125,7 @@ short_name_max_len = 3                # a label of at most this many characters 
 short_name_neighbours = " \t,;:()[]|/•·.!?\"'"   # characters allowed directly next to a short-name match
 vendor_prefixes = ["apache", "microsoft", "google", "amazon", "aws", "oracle", "ibm", "adobe", "atlassian", "red hat", "redhat"]   # lower case, space separated
 vendor_keep_whole = ["amazon web services", "google cloud", "google cloud platform", "microsoft office"]   # keys never stripped
-generic_words = ["lead", "plan", "call", "manage", "support", "service", "process", "test", "design", "build", "run", "review", "report", "sale", "sales", "work", "team", "project", "system", "data", "analysis", "management", "communication", "development", "research", "training", "operations", "customer", "quality", "safety"]   # lower case keys; found skills only
+generic_words = ["lead", "plan", "call", "manage", "support", "service", "process", "test", "design", "build", "run", "review", "report", "sale", "sales", "work", "team", "project", "system", "data", "analysis", "management", "communication", "development", "research", "training", "operations", "customer", "quality", "safety", "history", "linkedin"]   # lower case keys; found skills only
 
 [skills]
 separators = [",", ";", "|", "•", "◦", "▪", "▸", "■", "●", "○", "·"]   # split anywhere outside brackets

@@ -60,12 +60,18 @@ def _base(item: str) -> str:
 def _resolve(item: str, lexicon: Lexicon) -> tuple[str, str | None]:
     """Key and canonical name of a declared item. Only a whole-item match counts (no partials)."""
     base = _base(item)
-    matches = lexicon.match(base)
+    matches = lexicon.match(base, full_names=False)  # the resume's own list: vendor optional
     if len(matches) == 1 and matches[0].start == 0 and matches[0].end == len(base):
         only = matches[0]
         entry = lexicon.entry(only.entry_id)
         return only.key, (entry.name if entry is not None else None)
     return key(base), None
+
+
+def resolve_key(item: str, lexicon: Lexicon) -> str:
+    """The key a skill name gets as a declared item, so a focus skill and the same skill in a
+    resume's own list compare equal ("IV therapy" and its canonical "intravenous infusion")."""
+    return _resolve(item, lexicon)[0]
 
 
 def _declared_occurrences(

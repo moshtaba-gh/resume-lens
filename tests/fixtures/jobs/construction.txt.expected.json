@@ -1,1 +1,1 @@
-{"status": "ok", "title": null, "terms": [], "keywords": []}
+{"status": "ok", "title": null, "terms": ["blueprints", "estimating software", "working outdoors"], "keywords": [{"canonical": "blueprints", "group": null, "level": "required", "term": "blueprints", "weight": 2.0}, {"canonical": "Estimating software", "group": null, "level": "preferred", "term": "estimating software", "weight": 1.0}, {"canonical": "work in outdoor conditions", "group": null, "level": "required", "term": "working outdoors", "weight": 2.0}]}

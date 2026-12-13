@@ -7,7 +7,8 @@ strict xfail for nursing_table.pdf) and added the exact declared skill list chec
 exact bullet score checks. Story 8 adds exact findability checks against hand-written values
 (FINDABILITY_SINGLE and FINDABILITY_MULTI, not in the expected JSON); `analyze_resume` returns
 `findability` on `ok` reports. Story 9 un-skips the job threshold test and adds exact job checks;
-the hand-labelled job `terms` cover only terms the supplement-only dictionary can match.
+the hand-labelled job `terms` cover only terms the shipped dictionary can match (re-labelled
+after ESCO and O*NET were added).
 """
 
 from __future__ import annotations
@@ -342,10 +343,10 @@ def test_every_ok_fixture_has_scores_or_no_bullets(fixture: Path) -> None:
 
 @pytest.mark.parametrize("fixture", job_fixture_files(), ids=lambda p: p.name)
 def test_job_keywords_meet_thresholds(fixture: Path) -> None:
-    """Hand-labelled `terms` limited to what the supplement-only dictionary can match (story 9).
+    """Hand-labelled `terms` limited to what the shipped dictionary can match (story 9).
 
-    When the owner adds ESCO and O*NET, re-label and re-measure; the 0.80 thresholds may then
-    fail honestly.
+    Re-labelled by reading each text after ESCO and O*NET were added: every term the dictionary
+    knows that appears in the text. Re-label again whenever the dictionary changes.
     """
     expected = load_expected(expected_path(fixture))
     report = json.loads(analyze_job(fixture.read_text(encoding="utf-8")).to_json())

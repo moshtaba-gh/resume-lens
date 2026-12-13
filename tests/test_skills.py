@@ -276,6 +276,7 @@ def _pipeline_skills(path: Path) -> tuple[Skill, ...]:
 def test_software_fixture_skills(name: str) -> None:
     skills = _pipeline_skills(RESUMES / name)
     assert [s.name for s in skills] == [
+        "web services",
         "JavaScript",
         "Python",
         "SQL",
@@ -285,7 +286,8 @@ def test_software_fixture_skills(name: str) -> None:
         "Testing",
     ]
     assert {s.name: s.origin for s in skills}["JavaScript"] == "found"
-    assert {s.name: s.origin for s in skills if s.name != "JavaScript"} == {
+    assert {s.name: s.origin for s in skills}["web services"] == "found"
+    assert {s.name: s.origin for s in skills if s.name not in ("JavaScript", "web services")} == {
         "Python": "declared",
         "SQL": "declared",
         "REST APIs": "declared",
@@ -307,6 +309,7 @@ def test_software_fixture_skills(name: str) -> None:
     assert {
         name: pos for name, pos in positions.items() if name not in ("JavaScript", "Python")
     } == {
+        "web services": (),
         "SQL": (),
         "REST APIs": (),
         "Docker": (),

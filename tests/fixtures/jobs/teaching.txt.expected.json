@@ -1,1 +1,1 @@
-{"status": "ok", "title": null, "terms": [], "keywords": []}
+{"status": "ok", "title": null, "terms": ["Mathematics", "algebra", "geometry", "online learning"], "keywords": [{"canonical": "mathematics", "group": null, "level": "required", "term": "Mathematics", "weight": 2.0}, {"canonical": "algebra", "group": 1, "level": "required", "term": "algebra", "weight": 2.0}, {"canonical": "geometry", "group": 1, "level": "required", "term": "geometry", "weight": 2.0}, {"canonical": "e-learning", "group": null, "level": "preferred", "term": "online learning", "weight": 1.0}]}

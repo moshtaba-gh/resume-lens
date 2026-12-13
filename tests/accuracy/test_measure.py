@@ -78,7 +78,7 @@ def test_render_markdown_layout() -> None:
         "measured on real resumes.\n"
         "- The job texts are labelled only with terms the shipped dictionary can match (see story "
         "1-9); precision and recall of job keywords therefore prove the matcher, not coverage of "
-        "real postings. Re-label after the ESCO and O*NET data is added.\n"
+        "real postings. Re-label whenever the dictionary changes.\n"
         "- Weights, penalties, the merged-column threshold, size caps, the language threshold and "
         "the job-title bonus are uncalibrated.\n"
         "- Time is checked on each run; the seconds are not recorded here so that this file is "

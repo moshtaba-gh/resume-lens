@@ -90,9 +90,23 @@ def _strip_vendor(joined: str) -> str:
     return joined
 
 
+def written_key(text: str) -> str:
+    """The normalised form as written, vendor prefix kept ("microsoft excel")."""
+    return " ".join(norm for _, _, norm in _spans(text))
+
+
 def key(text: str) -> str:
     """The one identity function: the normalised form of a skill, title or label."""
-    return _strip_vendor(" ".join(norm for _, _, norm in _spans(text)))
+    return _strip_vendor(written_key(text))
+
+
+def _source_rank(entry_id: str) -> int:
+    """Supplement before O*NET before ESCO, as in the dictionary merge (AD-6)."""
+    if entry_id.startswith("supp:"):
+        return 0
+    if entry_id.startswith("onet:"):
+        return 1
+    return 2
 
 
 class Lexicon:
@@ -101,7 +115,7 @@ class Lexicon:
         self._short_max: int = int(cfg["short_name_max_len"])
         self._neighbours: str = str(cfg["short_name_neighbours"])
         self._generic: frozenset[str] = frozenset(str(word) for word in cfg["generic_words"])
-        self._index: dict[str, list[tuple[str, str, bool]]] = {}
+        self._index: dict[str, list[tuple[str, str, bool, str]]] = {}
         self._max_tokens = 0
         self._names: dict[str, Entry] = {}
         self._entry_key: dict[str, str] = {}
@@ -113,15 +127,15 @@ class Lexicon:
             for label in (entry.name, *entry.aliases):
                 # Window size comes from the unstripped label: "Apache Kafka" has two tokens
                 # although its key ("kafka") has one.
-                raw_norm = " ".join(norm for _, _, norm in _spans(label))
+                raw_norm = written_key(label)
                 label_key = _strip_vendor(raw_norm)
                 if not label_key:
                     continue
                 short = len(label) <= self._short_max
-                self._index.setdefault(label_key, []).append((entry.id, label, short))
+                self._index.setdefault(label_key, []).append((entry.id, label, short, raw_norm))
                 self._max_tokens = max(self._max_tokens, raw_norm.count(" ") + 1)
         for labels in self._index.values():
-            labels.sort(key=lambda item: item[0])
+            labels.sort(key=lambda item: (_source_rank(item[0]), item[0]))
 
     def entry(self, entry_id: str) -> Entry | None:
         return self._names.get(entry_id)
@@ -129,25 +143,33 @@ class Lexicon:
     def is_generic(self, match: Match) -> bool:
         return key(match.surface) in self._generic
 
-    def match(self, line: str) -> tuple[Match, ...]:
+    def match(self, line: str, *, full_names: bool = True) -> tuple[Match, ...]:
+        """Matches in `line`. With `full_names` (free text) a label written with a vendor prefix
+        ("Microsoft Teams") needs the whole label in the text: "teams" alone is not a match.
+        A resume's own skills list passes `full_names=False`, so "Teams" there resolves.
+        """
         if "\n" not in line:
-            return tuple(self._match_segment(line, 0))
+            return tuple(self._match_segment(line, 0, full_names))
         found: list[Match] = []
         offset = 0
         for segment in line.split("\n"):
-            found.extend(self._match_segment(segment, offset))
+            found.extend(self._match_segment(segment, offset, full_names))
             offset += len(segment) + 1
         return tuple(sorted(found, key=lambda m: m.start))
 
     def _pick(
         self,
-        labels: list[tuple[str, str, bool]],
+        labels: list[tuple[str, str, bool, str]],
         text: str,
         start: int,
         end: int,
+        written: str | None,
     ) -> str | None:
+        """`written` is the window as written (vendor kept); None accepts a stripped match."""
         surface = text[start:end]
-        for entry_id, label, short in labels:
+        for entry_id, label, short, label_norm in labels:
+            if written is not None and written != label_norm:
+                continue
             if short:
                 if surface != label:
                     continue
@@ -158,7 +180,7 @@ class Lexicon:
             return entry_id
         return None
 
-    def _match_segment(self, text: str, offset: int) -> list[Match]:
+    def _match_segment(self, text: str, offset: int, full_names: bool) -> list[Match]:
         spans = _spans(text)
         if not spans or not self._index:
             return []
@@ -167,13 +189,16 @@ class Lexicon:
         for i in range(len(spans)):
             for n in range(min(self._max_tokens, len(spans) - i), 0, -1):
                 window = spans[i : i + n]
-                gram = _strip_vendor(" ".join(norm for _, _, norm in window))
+                raw_gram = " ".join(norm for _, _, norm in window)
+                gram = _strip_vendor(raw_gram)
                 labels = self._index.get(gram)
                 if labels is None:
                     continue
                 start = window[0][0]
                 end = _trim_trailing_dots(text, start, window[-1][1])
-                entry_id = self._pick(labels, text, start, end)
+                # A vendor prefix written in the text ("Apache Kafka") is explicit: accept it.
+                written = raw_gram if full_names and raw_gram == gram else None
+                entry_id = self._pick(labels, text, start, end, written)
                 if entry_id is not None:
                     candidates.append((n, end - start, start, end, entry_id))
         candidates.sort(key=lambda c: (-c[0], -c[1], c[2], c[4]))

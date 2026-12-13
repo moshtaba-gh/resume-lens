@@ -15,7 +15,7 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from typing import Any
 
-RULES_REVISION: int = 1
+RULES_REVISION: int = 2
 
 _PACKAGE = "resume-lens"
 # Package metadata normalises `pdfminer.six` to `pdfminer-six` (PEP 503), so both spellings match.

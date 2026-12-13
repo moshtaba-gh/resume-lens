@@ -31,13 +31,13 @@ def _tree(root: Path) -> Traversable:
     return cast(Traversable, root)
 
 
-def test_revision_is_one() -> None:
-    assert RULES_REVISION == 1
+def test_revision_is_two() -> None:
+    assert RULES_REVISION == 2  # 2: ESCO and O*NET data, full-name matching
 
 
 def test_rules_version_format_and_stable() -> None:
     first = rules_version()
-    assert re.fullmatch(r"^1\.[0-9a-f]{8}$", first) is not None
+    assert re.fullmatch(r"^2\.[0-9a-f]{8}$", first) is not None
     assert rules_version() == first
 
 

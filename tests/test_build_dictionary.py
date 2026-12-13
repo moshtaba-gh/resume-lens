@@ -79,6 +79,26 @@ def test_supplement_ids_and_slug_checks(tmp_path: Path) -> None:
         bd.read_supplement(_supplement(tmp_path / "dup", duplicate))
 
 
+def test_esco_reader_keeps_one_of_identical_repeated_rows(tmp_path: Path) -> None:
+    directory = _esco(tmp_path)
+    repeated = (
+        f'{URI_K8S},Kubernetes,"Container orchestration\nCluster management",{SKILLS_SCHEME}\n'
+    )
+    skills = directory / "skills_en.csv"
+    skills.write_text(skills.read_text(encoding="utf-8") + repeated, encoding="utf-8")
+    raws = bd.read_esco(directory)
+    assert [raw.id for raw in raws] == [URI_K8S]
+
+
+def test_esco_reader_rejects_conflicting_repeated_rows(tmp_path: Path) -> None:
+    directory = _esco(tmp_path)
+    skills = directory / "skills_en.csv"
+    conflict = f"{URI_K8S},K8s,,{SKILLS_SCHEME}\n"
+    skills.write_text(skills.read_text(encoding="utf-8") + conflict, encoding="utf-8")
+    with pytest.raises(ValueError, match="conflicting rows"):
+        bd.read_esco(directory)
+
+
 def test_esco_reader_drops_transversal_empty_and_splits_alt_labels(tmp_path: Path) -> None:
     raws = bd.read_esco(_esco(tmp_path))
     assert [raw.id for raw in raws] == [URI_K8S]
@@ -104,17 +124,21 @@ def build_for(
 def _onet(root: Path, with_alternates: bool = True) -> Path:
     directory = root / "onet"
     _write(
-        directory / "Technology Skills.txt",
-        "O*NET-SOC Code\tExample\n15-1252.00\tPython\n15-1211.00\tPython\n",
+        directory / "software_skills.csv",
+        "O*NET-SOC Code,Title,Workplace Example,Element ID,Element Name,Hot Technology,In Demand\n"
+        "15-1252.00,Software Developers,Python,2.E.5.b,Development software,Y,Y\n"
+        '15-1211.00,"Computer Systems Analysts, Other",Python,2.E.5.b,Development software,Y,N\n',
     )
     _write(
-        directory / "Occupation Data.txt",
-        "O*NET-SOC Code\tTitle\tDescription\n15-1252.00\tSoftware Developers\tWrites code\n",
+        directory / "occupation_data.csv",
+        "O*NET-SOC Code,Title,Description\n"
+        '15-1252.00,Software Developers,"Writes code, tests it"\n',
     )
     if with_alternates:
         _write(
-            directory / "Alternate Titles.txt",
-            "O*NET-SOC Code\tAlternate Title\tSource\n15-1252.00\tProgrammer\tO*NET\n",
+            directory / "job_titles.csv",
+            "O*NET-SOC Code,Title,Job Title,Short Title,Source(s)\n"
+            '15-1252.00,Software Developers,Programmer,,"01,02"\n',
         )
     return directory
 
@@ -163,7 +187,18 @@ def test_merge_uses_onet_over_esco_when_supplement_absent() -> None:
     assert entries[0]["id"] == "onet:tech:kafka"
     assert entries[0]["name"] == "Kafka"
     assert entries[0]["also_ids"] == ["http://esco/apache"]
-    assert "Apache Kafka" not in entries[0]["aliases"]
+    # The vendor variant stays a label: free text must match a label as written.
+    assert entries[0]["aliases"] == ["Apache Kafka"]
+
+
+def test_merge_drops_spelling_variants_but_keeps_vendor_variants() -> None:
+    raws = [
+        Raw("supp:excel", "Excel", ("EXCEL",), "skill", "supplement"),
+        Raw("onet:tech:excel", "Microsoft Excel", (), "skill", "onet"),
+    ]
+    entries, _ = bd.merge(raws, {})
+    assert entries[0]["name"] == "Excel"
+    assert entries[0]["aliases"] == ["Microsoft Excel"]
 
 
 def test_merge_rejects_two_locked_names_in_one_group() -> None:

@@ -244,3 +244,108 @@ aliases = []
 slug = "machine-learning"
 name = "machine learning"
 aliases = ["ML"]
+
+[[entry]]
+slug = "powerpoint"
+name = "PowerPoint"
+aliases = ["Microsoft PowerPoint"]
+
+[[entry]]
+slug = "sharepoint"
+name = "SharePoint"
+aliases = ["Microsoft SharePoint"]
+
+[[entry]]
+slug = "visio"
+name = "Visio"
+aliases = ["Microsoft Visio"]
+
+[[entry]]
+slug = "photoshop"
+name = "Photoshop"
+aliases = ["Adobe Photoshop"]
+
+[[entry]]
+slug = "indesign"
+name = "InDesign"
+aliases = ["Adobe InDesign"]
+
+[[entry]]
+slug = "spss"
+name = "SPSS"
+aliases = ["IBM SPSS Statistics"]
+
+[[entry]]
+slug = "peoplesoft"
+name = "PeopleSoft"
+aliases = ["Oracle PeopleSoft"]
+
+[[entry]]
+slug = "hadoop"
+name = "Hadoop"
+aliases = ["Apache Hadoop"]
+
+[[entry]]
+slug = "powershell"
+name = "PowerShell"
+aliases = ["Microsoft PowerShell"]
+
+[[entry]]
+slug = "redshift"
+name = "Redshift"
+aliases = ["Amazon Redshift"]
+
+[[entry]]
+slug = "dynamodb"
+name = "DynamoDB"
+aliases = ["Amazon DynamoDB"]
+
+[[entry]]
+slug = "cloudformation"
+name = "CloudFormation"
+aliases = ["AWS CloudFormation"]
+
+[[entry]]
+slug = "openshift"
+name = "OpenShift"
+aliases = ["Red Hat OpenShift"]
+
+[[entry]]
+slug = "visual-studio"
+name = "Visual Studio"
+aliases = ["Microsoft Visual Studio"]
+
+[[entry]]
+slug = "sql-server"
+name = "SQL Server"
+aliases = ["Microsoft SQL Server"]
+
+[[entry]]
+slug = "active-directory"
+name = "Active Directory"
+aliases = ["Microsoft Active Directory"]
+
+[[entry]]
+slug = "vba"
+name = "VBA"
+aliases = ["Visual Basic for Applications"]
+
+[[entry]]
+slug = "ssrs"
+name = "SSRS"
+aliases = ["SQL Server Reporting Services"]
+
+[[entry]]
+slug = "ssis"
+name = "SSIS"
+aliases = ["SQL Server Integration Services"]
+
+[[entry]]
+slug = "google-analytics"
+name = "Google Analytics"
+aliases = []
+
+[[entry]]
+slug = "google-sheets"
+name = "Google Sheets"
+aliases = []
