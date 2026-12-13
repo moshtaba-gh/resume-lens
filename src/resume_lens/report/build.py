@@ -114,16 +114,34 @@ def _round1(value: Fraction) -> float:
 
 
 def _findability(result: FindabilityResult | None) -> ReportFindability | None:
-    """Each part is rounded HALF_UP; `total` is the sum of the rounded parts (AD-9)."""
+    """`total` is the exact total rounded HALF_UP and equals the sum of the rounded parts (AD-9)."""
     if result is None:
         return None
-    tenths = {name: _tenths(value) for name, value in result.parts}
+    tenths = _apportion_tenths(result.parts)
     return ReportFindability(
         total=sum(tenths.values()) / 10,
         parts={name: t / 10 for name, t in tenths.items()},
         focus_skills_provided=result.focus_skills_provided,
         rescaled=result.rescaled,
     )
+
+
+def _apportion_tenths(parts: tuple[tuple[str, Fraction], ...]) -> dict[str, int]:
+    """Round parts to tenths so they sum to the exact total rounded HALF_UP (AD-9).
+
+    Rounding each part on its own can sum past the true total (37.5 + 43.8 + 18.8 = 100.1).
+    Each part starts at its floor; the tenths still owed go one each to the parts with the
+    largest remainders, ties broken by part order, so the result is deterministic.
+    """
+    scaled = [(name, value * 10) for name, value in parts]
+    tenths = {name: math.floor(value) for name, value in scaled}
+    owed = _tenths(sum((value for _, value in parts), Fraction(0))) - sum(tenths.values())
+    by_remainder = sorted(
+        range(len(scaled)), key=lambda i: (-(scaled[i][1] - math.floor(scaled[i][1])), i)
+    )
+    for i in by_remainder[:owed]:
+        tenths[scaled[i][0]] += 1
+    return tenths
 
 
 def _contact(fields: FieldsResult) -> ReportContact | None:

@@ -94,8 +94,8 @@ def test_ok_resume_carries_bullet_scores_and_findability() -> None:
     assert analyze_resume(FIXTURES / "image_only.pdf").bullet_score is None
 
     assert report.findability is not None
-    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.8}
-    assert report.findability.total == 100.1
+    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.7}
+    assert report.findability.total == 100.0
     assert report.findability.focus_skills_provided is False
     assert report.findability.rescaled is True
     table = analyze_resume(FIXTURES / "nursing_table.pdf")

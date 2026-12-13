@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from resume_lens import analyze_job
 from resume_lens.report.models import (
     KNOWN_FINDABILITY_PARTS,
     KNOWN_JOB_STATUS,
@@ -53,3 +54,10 @@ def test_readme_names_every_known_code() -> None:
 def test_readme_has_no_placeholder_or_engine_names() -> None:
     for word in ("PyMuPDF", "fitz", "TODO", "not implemented"):
         assert word not in TEXT, word
+
+
+def test_readme_job_example_shows_an_or_group() -> None:
+    match = re.search(r'analyze_job\("([^"]+)"\)', TEXT)
+    assert match is not None
+    groups = [k.group for k in analyze_job(match.group(1)).keywords if k.group is not None]
+    assert len(groups) >= 2 and len(set(groups)) < len(groups)

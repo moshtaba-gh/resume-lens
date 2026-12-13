@@ -308,9 +308,10 @@ def test_findability_is_mapped_and_rounded() -> None:
     )
     report = _build_with(scoring)
     assert report.findability is not None
-    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.8}
+    # 43.75 and 18.75 tie on remainder; the earlier part gets the owed tenth.
+    assert report.findability.parts == {"headings": 37.5, "reading_order": 43.8, "contact": 18.7}
     assert list(report.findability.parts) == ["headings", "reading_order", "contact"]
-    assert report.findability.total == 100.1
+    assert report.findability.total == 100.0
     assert report.findability.focus_skills_provided is False
     assert report.findability.rescaled is True
     instance: dict[str, Any] = json.loads(report.to_json())
@@ -354,6 +355,29 @@ def test_findability_part_rounds_half_up_to_one_decimal(value: Fraction, expecte
     assert report.findability is not None
     assert report.findability.parts == {"contact": expected}
     assert report.findability.total == expected
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        (Fraction(75, 2), Fraction(175, 4), Fraction(75, 4)),
+        (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),
+        (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)),
+        (Fraction(1, 20), Fraction(1, 20), Fraction(1, 20), Fraction(1, 20)),
+        (Fraction(125, 4), Fraction(125, 4), Fraction(125, 4), Fraction(25, 4)),
+    ],
+)
+def test_findability_total_is_rounded_exact_total_and_sum_of_parts(
+    parts: tuple[Fraction, ...],
+) -> None:
+    names = ("headings", "reading_order", "contact", "focus_skills")[: len(parts)]
+    exact = sum(parts, Fraction(0))
+    report = _build_with(_findability_scoring(tuple(zip(names, parts, strict=True)), exact))
+    assert report.findability is not None
+    tenths = [round(v * 10) for v in report.findability.parts.values()]
+    assert round(report.findability.total * 10) == sum(tenths)
+    assert round(report.findability.total * 10) == int(exact * 10 + Fraction(1, 2))
+    assert report.findability.total <= 100
 
 
 def test_no_scoring_or_no_findability_gives_no_findability() -> None:

@@ -53,7 +53,7 @@ if report.findability is not None:
 ```python
 from resume_lens import analyze_job
 
-job = analyze_job("Accountant. Required: Excel or Google Sheets. Preferred: Jira.")
+job = analyze_job("Accountant. Required: Excel or SQL. Preferred: Jira.")
 if job.status == "ok":
     for keyword in job.keywords:
         print(keyword.term, keyword.level, keyword.weight, keyword.group)
