@@ -126,8 +126,12 @@ def test_dictionary_lock_and_notice_are_in_the_rules_hash() -> None:
     assert {"dictionary.json.gz", "canonical_names.lock", "NOTICE"} <= names
 
 
-def test_load_time_is_under_a_second() -> None:
+def test_load_time_is_under_two_seconds() -> None:
+    """The real dictionary (ESCO, O*NET, supplement) loads in under 2 s (story 1-5 target).
+
+    About 0.35 s on a laptop and about 1 s on a GitHub runner; 1 s was the supplement-only limit.
+    """
     load_lexicon.cache_clear()
     started = time.perf_counter()
     load_lexicon()
-    assert time.perf_counter() - started < 1.0
+    assert time.perf_counter() - started < 2.0

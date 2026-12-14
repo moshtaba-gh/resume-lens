@@ -10,7 +10,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
 from typing import Any
 
 from resume_lens import rules
@@ -48,6 +48,7 @@ def _norm_once(raw: str) -> str:
     return text
 
 
+@lru_cache(maxsize=1 << 16)
 def _norm_token(raw: str) -> str:
     text = raw
     for _ in range(_NORM_PASSES):
@@ -78,13 +79,27 @@ def _trim_trailing_dots(text: str, start: int, end: int) -> int:
     return end
 
 
-def _strip_vendor(joined: str) -> str:
+_vendor_memo: list[Any] = [None, None, frozenset(), ()]
+
+
+def _vendor_rules() -> tuple[frozenset[str], tuple[str, ...]]:
+    """Keep-whole keys and vendor heads ("apache "), longest prefix first, listed order kept.
+
+    Recomputed only when the rules objects change (tests may patch `rules.load_rules`).
+    """
     cfg = rules.load_rules()["lexicon"]
-    if joined in cfg["vendor_keep_whole"]:
+    keep, prefixes = cfg["vendor_keep_whole"], cfg["vendor_prefixes"]
+    if _vendor_memo[0] is not keep or _vendor_memo[1] is not prefixes:
+        ordered = sorted(prefixes, key=lambda p: -len(p.split()))
+        _vendor_memo[:] = [keep, prefixes, frozenset(keep), tuple(p + " " for p in ordered)]
+    return _vendor_memo[2], _vendor_memo[3]
+
+
+def _strip_vendor(joined: str) -> str:
+    keep_whole, heads = _vendor_rules()
+    if joined in keep_whole:
         return joined
-    prefixes = sorted(cfg["vendor_prefixes"], key=lambda p: -len(p.split()))  # stable: listed order
-    for prefix in prefixes:
-        head = prefix + " "
+    for head in heads:
         if joined.startswith(head) and len(joined) > len(head):
             return joined[len(head) :]
     return joined
