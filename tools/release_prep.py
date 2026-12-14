@@ -46,7 +46,7 @@ _READER_PIN_COUNT = 4
 _WHEEL_METADATA_LINES = (
     "Name: resume-lens",
     "License-Expression: MIT",
-    "Requires-Python: >=3.12",
+    "Requires-Python: >=3.11",
     "Description-Content-Type: text/markdown",
 )
 _FORBIDDEN_PARTS = ("test_resume", "data-raw")

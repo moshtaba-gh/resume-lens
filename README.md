@@ -2,15 +2,13 @@
 
 resume-lens gives a deterministic, explainable reading of English resumes from any field, and the keywords of job descriptions. It applies fixed rules and a bundled skill dictionary; no AI, no network access and no ML model are used.
 
-> Pre-release: v0.1.0 is not published yet. Until then install from a checkout with `uv sync`.
-
 ## Install
 
 ```sh
 pip install resume-lens
 ```
 
-Python 3.12 or newer. One package: the code and the data ship together.
+Python 3.11 or newer. One package: the code and the data ship together.
 
 ## Quick start
 

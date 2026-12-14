@@ -30,7 +30,7 @@ def test_version_is_consistent_across_pyproject_package_and_changelog() -> None:
 
 def test_licence_and_python_requirement() -> None:
     assert PROJECT["license"] == "MIT"
-    assert PROJECT["requires-python"] == ">=3.12"
+    assert PROJECT["requires-python"] == ">=3.11"
 
 
 def test_project_urls_and_typing_classifier() -> None:

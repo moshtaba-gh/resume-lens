@@ -24,7 +24,7 @@ GOOD_METADATA = "\n".join(
         "Name: resume-lens",
         f"Version: {VERSION}",
         "License-Expression: MIT",
-        "Requires-Python: >=3.12",
+        "Requires-Python: >=3.11",
         "Description-Content-Type: text/markdown",
         "Requires-Dist: pdfplumber==0.11.11",
         "Requires-Dist: pdfminer.six==20260107",

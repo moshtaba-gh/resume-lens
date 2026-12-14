@@ -2,7 +2,7 @@
 
 All notable changes to resume-lens. Versions follow the rules in the README ("Schemas and versioning").
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-14
 
 First release.
 
